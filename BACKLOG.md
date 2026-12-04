@@ -4,9 +4,11 @@
 
 Зависит от: старт. Оценка: 1–2 зан.
 
-**Сначала прочитай.** Эккель, гл. 2 «Everything Is an Object», от «Creating new data types» до «Your first Java program». [Maven in Five Minutes](https://maven.apache.org/guides/getting-started/maven-in-five-minutes.html), разделы Build и Run.
+**Теория.** Эккель, гл. 2 «Everything Is an Object», от «Creating new data types» до «Your first Java program». [Maven in Five Minutes](https://maven.apache.org/guides/getting-started/maven-in-five-minutes.html), разделы Build и Run.
 
-**Постановка.** Создай репозиторий карты, корневой Maven POM и первый модуль processor. Напиши класс, который получает имя демосчёта и печатает его. Один раз собери и запусти крошечный класс вручную через javac и java, затем собери модуль Maven с release 21.
+**Где дорабатываем.** Корневой `pom.xml` и модуль `processor`, точка входа `Main`.
+
+**Что дорабатываем.** Используй существующий репозиторий `card-service`. Сделай корневой POM родительским, подключи в нём модуль `processor` и перенеси туда существующий `Main`. Пусть он принимает имя демосчёта и печатает его. Собери и запусти класс вручную через `javac` и `java`, затем собери модуль Maven с `release` 21.
 
 **Приёмка и ревью.** Из чистого checkout запускается сборка. Найди свой .class, открой через javap -c и объясни своими словами, где исходник, где байткод и какой процесс его исполняет.
 
@@ -14,9 +16,11 @@
 
 Зависит от: J01. Оценка: 1 зан.
 
-**Сначала прочитай.** Эккель, гл. 2 «You manipulate objects with references», гл. 5 «Guaranteed initialization with the constructor» и гл. 6 «Access Control».
+**Теория.** Эккель, гл. 2 «You manipulate objects with references», гл. 5 «Guaranteed initialization with the constructor» и гл. 6 «Access Control».
 
-**Постановка.** Опиши счёт в рублях с начальным остатком и неотрицательным лимитом. Разреши читать остаток и доступную сумму. Сформулируй, как вызывающий код сможет изменить состояние только допустимыми операциями.
+**Где дорабатываем.** `processor`, класс счёта `Account`.
+
+**Что дорабатываем.** Опиши счёт в рублях с начальным остатком и неотрицательным лимитом. Разреши читать остаток и доступную сумму. Сформулируй, как вызывающий код сможет изменить состояние только допустимыми операциями.
 
 **Приёмка и ревью.** Для остатка 1000 и лимита 500 доступно 1500. Два счёта независимы. В отладчике покажи отдельно две ссылки на один объект и два объекта с одинаковыми полями.
 
@@ -24,9 +28,11 @@
 
 Зависит от: J02. Оценка: 1–2 зан.
 
-**Сначала прочитай.** Эккель, гл. 3 «Relational operators» и гл. 4 «if-else». [BigDecimal в Java 21](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html), compareTo, equals и subtract. [TestNG](https://testng.org/), раздел DataProviders.
+**Теория.** Эккель, гл. 3 «Relational operators» и гл. 4 «if-else». [BigDecimal в Java 21](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html), compareTo, equals и subtract. [TestNG](https://testng.org/), раздел DataProviders.
 
-**Постановка.** Реализуй покупку положительной суммы с точностью до копейки. Сравни траты с доступным остатком, верни решение и режим карты. Проверь случаи параметризованным тестом.
+**Где дорабатываем.** `processor`, операция покупки в `Account` и её параметризованный тест.
+
+**Что дорабатываем.** Реализуй покупку положительной суммы с точностью до копейки. Сравни траты с доступным остатком, верни решение и режим карты. Проверь случаи параметризованным тестом.
 
 **Приёмка и ревью.** От исходных 1000/500 независимые покупки 1000, 1200, 1500 и 1500.01 дают остатки 0, −200, −500 и 1000. В последнем случае отказ. Ноль и отрицательная сумма отклоняются. Объясни, что случится при замене > на >=.
 
@@ -34,9 +40,11 @@
 
 Зависит от: J03. Оценка: 1 зан.
 
-**Сначала прочитай.** Эккель, гл. 11 «Holding Your Objects», части List и Set. [Java 21 Record](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html), описание класса.
+**Теория.** Эккель, гл. 11 «Holding Your Objects», части List и Set. [Java 21 Record](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Record.html), описание класса.
 
-**Постановка.** Добавь пополнение и блокировку покупок. Сохрани результат операции как снимок. В отдельном опыте сравни два денежных значения разного масштаба в HashSet и объясни роль equals и hashCode.
+**Где дорабатываем.** `processor`, классы счёта и карты, объект результата операции и тесты.
+
+**Что дорабатываем.** Добавь пополнение и блокировку покупок. Сохрани результат операции как снимок. В отдельном опыте сравни два денежных значения разного масштаба в HashSet и объясни роль equals и hashCode.
 
 **Приёмка и ревью.** После покупки на 1200 пополнения на 50 и 150 дают −150 и 0. Снимок покупки всё ещё содержит −200. Пополнение заблокированной карты проходит.
 
@@ -44,9 +52,11 @@
 
 Зависит от: J04. Оценка: 1 зан.
 
-**Сначала прочитай.** Спилкэ, гл. 2 «The Spring context: Defining beans», гл. 3 «The Spring context: Wiring beans».
+**Теория.** Спилкэ, гл. 2 «The Spring context: Defining beans», гл. 3 «The Spring context: Wiring beans».
 
-**Постановка.** Подключи Spring Boot с поддержкой Java 21. Составь PurchaseService из зависимостей через конструктор. Сравни создание сервиса в обычном тесте и получение бина из контекста.
+**Где дорабатываем.** `processor`, настройки Spring Boot в `pom.xml`, сервис `PurchaseService` и его тесты.
+
+**Что дорабатываем.** Подключи Spring Boot с поддержкой Java 21. Составь PurchaseService из зависимостей через конструктор. Сравни создание сервиса в обычном тесте и получение бина из контекста.
 
 **Приёмка и ревью.** Оба пути дают одинаковый результат покупки. Покажи, кто создал зависимость, и что сообщит Spring при отсутствии нужного бина. Объясни, почему текущая заявка не должна храниться в поле singleton.
 
@@ -54,9 +64,11 @@
 
 Зависит от: S01. Оценка: 1 зан.
 
-**Сначала прочитай.** [Spring, Building a RESTful Web Service](https://spring.io/guides/gs/rest-service/), разделы о representation class и controller. Перечитай разделы «Контракт Kafka» и «Контракт фронта» в ARCHITECTURE.md.
+**Теория.** [Spring, Building a RESTful Web Service](https://spring.io/guides/gs/rest-service/), разделы о representation class и controller. Перечитай разделы «Контракт Kafka» и «Контракт фронта» в ARCHITECTURE.md.
 
-**Постановка.** Заполни contracts/ примерами подачи покупки, ответа 202, команды, события, статуса и строки истории. Добавь путь отказа и пример пополнения. Опиши обязательность полей и типы денежных сумм.
+**Где дорабатываем.** Каталог `contracts/` в корне проекта. Примеры описывают обмен между `integration`, `processor` и `accountant`.
+
+**Что дорабатываем.** Для `integration` опиши HTTP-запрос покупки, ответ 202 и ответ на запрос статуса. Покажи, как из заявки в `integration` получается команда для `processor`, из решения `processor` — событие, а из события — строка выписки в `accountant`. Добавь примеры отказа и пополнения. Для каждого сообщения укажи обязательные поля и формат денежных сумм.
 
 **Приёмка и ревью.** По примерам можно связать одну заявку от HTTP до выписки. На отказе движение равно нулю, причина сохранена. Начисление допускает отсутствие applicationId.
 
@@ -64,9 +76,11 @@
 
 Зависит от: S02. Оценка: 1–2 зан.
 
-**Сначала прочитай.** Спилкэ, гл. 10 «Implementing REST services». [Spring, Testing the Web Layer](https://spring.io/guides/gs/testing-web/), часть MockMvc.
+**Теория.** Спилкэ, гл. 10 «Implementing REST services». [Spring, Testing the Web Layer](https://spring.io/guides/gs/testing-web/), часть MockMvc.
 
-**Постановка.** Создай integration. Добавь POST покупки и пополнения, GET статуса, объект входных данных и обработку ошибок. Для этого этапа допустимо временное хранилище в памяти.
+**Где дорабатываем.** Новый модуль `integration`, MVC-контроллер заявок, входные DTO и обработчик ошибок.
+
+**Что дорабатываем.** Создай integration. Добавь POST покупки и пополнения, GET статуса, объект входных данных и обработку ошибок. Для этого этапа допустимо временное хранилище в памяти.
 
 **Приёмка и ревью.** Новая заявка возвращает 202, Location ведёт к её PENDING. Сумма 0, дробь меньше копейки и отсутствие ключа дают 400, неизвестный счёт — 404. Поставь breakpoint между десериализацией и вызовом сервиса.
 
@@ -74,9 +88,11 @@
 
 Зависит от: S03. Оценка: 2 зан.
 
-**Сначала прочитай.** Спилкэ, гл. 13 «Using transactions in Spring apps». [Spring, Using @Transactional](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html), часть про proxy mode. [Spring, Accessing Data with JPA](https://spring.io/guides/gs/accessing-data-jpa/), части Entity и Repository.
+**Теория.** Спилкэ, гл. 13 «Using transactions in Spring apps». [Spring, Using @Transactional](https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html), часть про proxy mode. [Spring, Accessing Data with JPA](https://spring.io/guides/gs/accessing-data-jpa/), части Entity и Repository.
 
-**Постановка.** Подними локальный PostgreSQL, создай миграции integration, замени память на JPA. Сохраняй заявку и outbox одной транзакцией. Повторный ключ сравнивает исходные параметры.
+**Где дорабатываем.** `integration`, сервис регистрации заявки, JPA-репозитории и миграции. Локальный PostgreSQL настраивается в корневом `compose.yaml`.
+
+**Что дорабатываем.** Подними локальный PostgreSQL, создай миграции integration, замени память на JPA. Сохраняй заявку и outbox одной транзакцией. Повторный ключ сравнивает исходные параметры.
 
 **Приёмка и ревью.** Перезапуск сохраняет PENDING. Два одинаковых POST дают один ID и одну команду, изменение суммы при том же ключе даёт 409. В тесте вызови ошибку между двумя записями и проверь откат обеих.
 
@@ -84,9 +100,11 @@
 
 Зависит от: S04. Оценка: 2 зан.
 
-**Сначала прочитай.** Эккель, гл. 21 «Concurrency», раздел «Sharing resources». [PostgreSQL, Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html), раздел Row-Level Locks.
+**Теория.** Эккель, гл. 21 «Concurrency», раздел «Sharing resources». [PostgreSQL, Explicit Locking](https://www.postgresql.org/docs/current/explicit-locking.html), раздел Row-Level Locks.
 
-**Постановка.** Создай схему processor и сервис обработки команды. Сохраняй решение, изменение счёта и исходящее событие одной транзакцией. Различай повтор commandId и разные покупки на одном счёте.
+**Где дорабатываем.** `processor`, сервис обработки команд, репозиторий счёта и миграции схемы `processor`.
+
+**Что дорабатываем.** В миграциях создай таблицы для счёта, решений и исходящих событий и задай уникальность `commandId` для команд. При обработке новой команды заблокируй строку счёта до проверки доступной суммы. В одной транзакции сохрани решение, изменение счёта при успехе и событие в outbox. При повторе `commandId` используй сохранённое решение.
 
 **Приёмка и ревью.** Две конкурирующие покупки по 80 при доступных 100 дают одно списание и один отказ. Повтор одного commandId даёт единственное решение. Покажи, когда освобождается блокировка и почему JVM-монитор и блокировка строки охватывают разные ресурсы.
 
@@ -94,9 +112,11 @@
 
 Зависит от: S05. Оценка: 2–3 зан.
 
-**Сначала прочитай.** [Spring Kafka, Sending Messages](https://docs.spring.io/spring-kafka/reference/kafka/sending-messages.html), KafkaTemplate. [Receiving Messages](https://docs.spring.io/spring-kafka/reference/kafka/receiving-messages.html), Message Listener Containers и @KafkaListener.
+**Теория.** [Spring Kafka, Sending Messages](https://docs.spring.io/spring-kafka/reference/kafka/sending-messages.html), KafkaTemplate. [Receiving Messages](https://docs.spring.io/spring-kafka/reference/kafka/receiving-messages.html), Message Listener Containers и @KafkaListener.
 
-**Постановка.** Добавь Kafka в локальный стенд. Подключи издателей outbox, слушателя команд в processor и слушателя результатов в integration. Для отправки используй ключ accountId, для повтора — прежний ID сообщения.
+**Где дорабатываем.** `integration` и `processor`, издатели outbox и слушатели Kafka. Брокер добавляется в корневой `compose.yaml`.
+
+**Что дорабатываем.** Добавь Kafka в локальный стенд. В `integration` публикуй команды из outbox в `card.commands.v1`. В `processor` передавай полученную команду сервису из S05 и публикуй результат из своего outbox в `card.operations.v1`. В `integration` обновляй статус заявки по полученному результату. Оба издателя используют ключ `accountId` и сохраняют ID сообщения при повторной отправке.
 
 **Приёмка и ревью.** После 202 запрос по Location доходит до POSTED или DECLINED. При остановленном брокере запись остаётся в outbox и доходит после восстановления. Объясни окно между подтверждением Kafka и отметкой публикации.
 
@@ -104,9 +124,11 @@
 
 Зависит от: S06. Оценка: 1–2 зан.
 
-**Сначала прочитай.** Спилкэ, гл. 11 «Consuming REST endpoints». [Apache Kafka, Design](https://kafka.apache.org/35/design/design/), разделы о consumer position и delivery semantics.
+**Теория.** Спилкэ, гл. 11 «Consuming REST endpoints». [Apache Kafka, Design](https://kafka.apache.org/35/design/design/), разделы о consumer position и delivery semantics.
 
-**Постановка.** Создай accountant с отдельной consumer group и историей в собственной схеме. Добавь HTTP-чтение выписки через integration, текущего баланса — через processor. Сохраняй снимки и последовательность по счёту.
+**Где дорабатываем.** Новый модуль `accountant`, внутренний API `processor` и публичный API `integration`.
+
+**Что дорабатываем.** В `accountant` создай подписчика с отдельной consumer group. Сохраняй снимок из каждого события и порядковый номер операции по счёту в своей схеме. Добавь внутренний GET выписки в `accountant` и внутренний GET текущего баланса в `processor`. В `integration` реализуй два публичных GET, каждый из которых запрашивает данные у соответствующего сервиса.
 
 **Приёмка и ревью.** Успех и отказ попадают в историю. Повтор события не создаёт строку. Баланс виден сразу после проведения, а выписка догоняет после запуска accountant. Покажи, что даст ошибочно общий groupId двух подписчиков.
 
@@ -114,9 +136,11 @@
 
 Зависит от: S07. Оценка: 1 зан.
 
-**Сначала прочитай.** [Java 21 RoundingMode](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/RoundingMode.html), HALF_UP и HALF_EVEN. [Java 21 LocalDate](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html), plusDays, plusMonths.
+**Теория.** [Java 21 RoundingMode](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/RoundingMode.html), HALF_UP и HALF_EVEN. [Java 21 LocalDate](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/LocalDate.html), plusDays, plusMonths.
 
-**Постановка.** В ARCHITECTURE.md запиши один вымышленный тариф: ставка, база дней, граница дня, округление, даты платежей, доли основного долга и порядок пересчёта. Вручную рассчитай покупку, начисление, частичное и полное погашение.
+**Где дорабатываем.** `ARCHITECTURE.md`, раздел «Проценты и график». Здесь задаются правила для `processor`.
+
+**Что дорабатываем.** В ARCHITECTURE.md запиши один вымышленный тариф: ставка, база дней, граница дня, округление, даты платежей, доли основного долга и порядок пересчёта. Вручную рассчитай покупку, начисление, частичное и полное погашение.
 
 **Приёмка и ревью.** Пример содержит даты и копейки, остаток основного долга, проценты и доступный лимит после каждого шага. Сумма плановых частей основного долга совпадает с долгом. Правило последней копейки однозначно.
 
@@ -124,9 +148,11 @@
 
 Зависит от: C01. Оценка: 2 зан.
 
-**Сначала прочитай.** Эккель, гл. 11, раздел List. [Java 21 List](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html), copyOf. Повтори BigDecimal.divide и setScale из J03.
+**Теория.** Эккель, гл. 11, раздел List. [Java 21 List](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html), copyOf. Повтори BigDecimal.divide и setScale из J03.
 
-**Постановка.** Реализуй калькуляторы в processor, распределение пополнения и выдачу последнего графика через integration. Сохраняй версию условий и графика.
+**Где дорабатываем.** `processor`, расчёт процентов и графика платежей, и `integration`, API чтения графика.
+
+**Что дорабатываем.** В `processor` реализуй калькуляторы по тарифу C01. При пополнении сначала погашай проценты, затем основной долг, а остаток зачисляй в собственные средства. Пересчитывай будущие платежи, сохраняй версию условий и версию графика. Через внутренний GET `processor` возвращай последний график, а в `integration` добавь публичный GET, который его запрашивает.
 
 **Приёмка и ревью.** Ручной пример C01 проходит. При процентах 5 и долге 200 пополнение на 3 оставляет 2 и 200. График пересчитан, прежняя выписка сохранилась. Проверь, может ли клиент изменить возвращённый список.
 
@@ -134,9 +160,11 @@
 
 Зависит от: C02. Оценка: 2 зан.
 
-**Сначала прочитай.** [Spring, Scheduling Tasks](https://spring.io/guides/gs/scheduling-tasks/), scheduling a task. [Java 21 Clock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html), fixed и правила выбора зоны.
+**Теория.** [Spring, Scheduling Tasks](https://spring.io/guides/gs/scheduling-tasks/), scheduling a task. [Java 21 Clock](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html), fixed и правила выбора зоны.
 
-**Постановка.** Подключи часы через конструктор, планировщик и закрытие пропущенных дней перед следующей операцией. Отрази InterestAccrued в accountant. Проведение и начисление используют блокировку одного счёта.
+**Где дорабатываем.** `processor`, планировщик и сервис начислений, и `accountant`, обработчик истории.
+
+**Что дорабатываем.** В `processor` передавай `Clock` через конструктор. Закрывай пропущенные дни по порядку из планировщика и перед следующей денежной операцией. Для начисления и проведения операции используй блокировку одной и той же строки счёта. При начислении запиши событие `InterestAccrued` в outbox. В `accountant` по этому событию добавляй начисление в выписку.
 
 **Приёмка и ревью.** Тест переводит время через полночь без реального ожидания. После простоя и пополнения начислены правильные прошлые дни. Повторный запуск за дату не меняет долг и выписку.
 
@@ -144,9 +172,11 @@
 
 Зависит от: S07. Оценка: 1–2 зан.
 
-**Сначала прочитай.** [Java 21 HttpClient](https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.html), send и connectTimeout. [TestNG](https://testng.org/), annotations и assertions.
+**Теория.** [Java 21 HttpClient](https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpClient.html), send и connectTimeout. [TestNG](https://testng.org/), annotations и assertions.
 
-**Постановка.** В qa-tests/ напиши один сквозной тест поверх HTTP. Подготовь изолированный демостенд, отправь покупку, дождись статуса по полученному ID, независимо дождись записи выписки.
+**Где дорабатываем.** `qa-tests/`, внешний Java-тест. Он обращается к `integration` и проверяет решение `processor` и строку выписки `accountant` через публичный API.
+
+**Что дорабатываем.** В qa-tests/ напиши один сквозной тест поверх HTTP. Подготовь изолированный демостенд, отправь покупку, дождись статуса по полученному ID, независимо дождись записи выписки.
 
 **Приёмка и ревью.** Проверяются сумма, ID и остатки. У ожиданий есть предел; при ошибке видны ID и последнее наблюдение. Тест повторяем с одними исходными данными.
 
@@ -154,9 +184,11 @@
 
 Зависит от: T01. Оценка: 1–2 зан.
 
-**Сначала прочитай.** Эккель, гл. 15 «Generics», раздел «Generic methods». [Java 21 ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html), submit и shutdown.
+**Теория.** Эккель, гл. 15 «Generics», раздел «Generic methods». [Java 21 ExecutorService](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/concurrent/ExecutorService.html), submit и shutdown.
 
-**Постановка.** Добавь сценарии повторного POST и двух одновременных покупок. По повторившимся местам выдели HTTP-клиент, подготовку исходного состояния и ожидание по условию. Запускай внешние тесты через Maven verify.
+**Где дорабатываем.** `qa-tests/`, сценарии, общий HTTP-клиент и тестовый `pom.xml`. Точка входа в стенд — `integration`.
+
+**Что дорабатываем.** Добавь сценарии повторного POST и двух одновременных покупок. По повторившимся местам выдели HTTP-клиент, подготовку исходного состояния и ожидание по условию. Запускай внешние тесты через Maven verify.
 
 **Приёмка и ревью.** Все три сценария проходят в произвольном порядке. Конкурентный тест связывает каждое решение с нужным запросом. На ревью объясни, какие проверки остались в сценарии и почему.
 
@@ -164,9 +196,11 @@
 
 Зависит от: T01. Оценка: 1–2 зан.
 
-**Сначала прочитай.** [Исходный runScript](https://github.com/andro-kes/userflux/blob/main/internal/agent/agent.go). [Go, Context](https://go.dev/blog/context), раздел Context. [httptest](https://pkg.go.dev/net/http/httptest), пример Server.
+**Теория.** [Исходный runScript](https://github.com/andro-kes/userflux/blob/main/internal/agent/agent.go). [Go, Context](https://go.dev/blog/context), раздел Context. [httptest](https://pkg.go.dev/net/http/httptest), пример Server.
 
-**Постановка.** В репозитории UserFlux напиши исполнитель одного сценария карты. Извлеки applicationId из ответа, дождись POSTED или DECLINED и верни время приёма и время до решения. Общий дедлайн отменяет все запросы.
+**Где дорабатываем.** Репозиторий UserFlux, исполнитель сценария на Go и его тесты. Покупку и статус он запрашивает у `integration`.
+
+**Что дорабатываем.** В репозитории UserFlux напиши исполнитель одного сценария карты. Извлеки applicationId из ответа, дождись POSTED или DECLINED и верни время приёма и время до решения. Общий дедлайн отменяет все запросы.
 
 **Приёмка и ревью.** На httptest-сервере проверь путь 202 → PENDING → POSTED, зависший PENDING и ошибку ответа. Отказ по лимиту учитывается как бизнес-решение, транспортная ошибка — отдельно.
 
@@ -174,9 +208,11 @@
 
 Зависит от: G01. Оценка: 1–2 зан.
 
-**Сначала прочитай.** [Go, Pipelines and cancellation](https://go.dev/blog/pipelines), раздел Bounded parallelism. [Go, Race Detector](https://go.dev/doc/articles/race_detector), раздел Usage.
+**Теория.** [Go, Pipelines and cancellation](https://go.dev/blog/pipelines), раздел Bounded parallelism. [Go, Race Detector](https://go.dev/doc/articles/race_detector), раздел Usage.
 
-**Постановка.** Задай конфигурацией длительность и число одновременных сценариев. Собирай две задержки, число завершённых покупок, отказов, ошибок и незавершённых запросов. Сделай два прогона на локальном integration с одинаковыми начальными остатками.
+**Где дорабатываем.** Репозиторий UserFlux, настройки нагрузки, исполнитель и сбор метрик. Запросы направляются в локальный `integration`.
+
+**Что дорабатываем.** Задай конфигурацией длительность и число одновременных сценариев. Собирай две задержки, число завершённых покупок, отказов, ошибок и незавершённых запросов. Сделай два прогона на локальном integration с одинаковыми начальными остатками.
 
 **Приёмка и ревью.** Фактический параллелизм укладывается в лимит, отмена завершает воркеры, go test -race проходит. Отчёт показывает p95 до 202, p95 до решения, количество наблюдений и завершений в секунду.
 
@@ -184,9 +220,11 @@
 
 Зависит от: G02, T02. Оценка: 1–2 зан.
 
-**Сначала прочитай.** [Java 21 jcmd](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jcmd.html), Thread.print и JFR.start. [Java 21 jfr](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jfr.html), summary и print.
+**Теория.** [Java 21 jcmd](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jcmd.html), Thread.print и JFR.start. [Java 21 jfr](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jfr.html), summary и print.
 
-**Постановка.** Сними запись processor во время локальной нагрузки. До запуска предположи, что ограничивает обработку. Сопоставь задержки UserFlux с состояниями потоков, выделениями памяти или событиями GC за тот же интервал.
+**Где дорабатываем.** Локальный стенд, JVM сервиса `processor`. Источник нагрузки и измерений задержки — UserFlux.
+
+**Что дорабатываем.** Сними запись processor во время локальной нагрузки. До запуска предположи, что ограничивает обработку. Сопоставь задержки UserFlux с состояниями потоков, выделениями памяти или событиями GC за тот же интервал.
 
 **Приёмка и ревью.** Сохрани параметры запуска, наблюдение и альтернативное объяснение. Отличи задержку до 202 от задержки очереди. Если образцов недостаточно, укажи это и повтори опыт.
 
@@ -194,8 +232,10 @@
 
 Зависит от: G02, T02. Оценка: 1 зан.
 
-**Сначала прочитай.** Повтори Spring Kafka из S06 и раздел «Надёжность обмена» ARCHITECTURE.md. Перечитай в системной архитектуре маршрут одной покупки.
+**Теория.** Повтори Spring Kafka из S06 и раздел «Надёжность обмена» ARCHITECTURE.md. Перечитай в системной архитектуре маршрут одной покупки.
 
-**Постановка.** Запусти локальную нагрузку, останови только accountant, зафиксируй интервал и запусти его снова. Определи время, за которое история догонит проведённые операции.
+**Где дорабатываем.** Локальный стенд. Эксперимент проверяет восстановление `accountant`. Завершённые заявки и выписка доступны через `integration`.
+
+**Что дорабатываем.** Запусти локальную нагрузку, останови только accountant, зафиксируй интервал и запусти его снова. Определи время, за которое история догонит проведённые операции.
 
 **Приёмка и ревью.** После остановки нагрузки сравни множества operationId завершённых заявок прогона и соответствующих строк истории. Пропуски и дубли равны нулю. Запиши длительность отставания и одну находку по Java-коду для итогового ревью.
