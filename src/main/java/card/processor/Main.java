@@ -1,8 +1,8 @@
-package card.processor
+package card.processor;
 
 public class Main {
 
-    public void Main() {
-
+    public static void main(String[] args) {
+        System.out.println("Hello!");
     }
 }
