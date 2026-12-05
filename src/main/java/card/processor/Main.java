@@ -1,8 +1,13 @@
 package card.processor;
 
-public class Main {
+import java.math.BigDecimal;
+
+public class Main{
 
     public static void main(String[] args) {
-        System.out.println("Hello!");
+        Account cardAccount = new Account(
+                BigDecimal.valueOf(100_000),
+                BigDecimal.valueOf(10_000));
+        System.out.println(cardAccount.getCommonBalance());
     }
 }
