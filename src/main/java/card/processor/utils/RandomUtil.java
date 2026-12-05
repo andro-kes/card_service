@@ -13,7 +13,7 @@ public class RandomUtil {
         StringBuilder cardNumber = new StringBuilder("7");
         Random random = new Random();
         for (int i = 0; i < 9; ++i) {
-            cardNumber.append(String.valueOf(i));
+            cardNumber.append(random.nextInt(9));
         }
 
         return cardNumber.toString();
