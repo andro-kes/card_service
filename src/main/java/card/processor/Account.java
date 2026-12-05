@@ -3,6 +3,7 @@ package card.processor;
 import lombok.Getter;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
 public class Account {
     /**
@@ -17,6 +18,14 @@ public class Account {
     private BigDecimal limit;
 
     public Account(BigDecimal balance, BigDecimal limit) {
+        Objects.requireNonNull(balance, "null balance");
+        Objects.requireNonNull(limit, "null limit");
+        if (limit.signum() < 0) {
+            throw new IllegalArgumentException("Negative limit");
+        }
+        if (balance.signum() < 0) {
+            throw new IllegalArgumentException("Negative balance");
+        }
         this.balance = balance;
         this.limit = limit;
     }
