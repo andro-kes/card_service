@@ -1,5 +1,7 @@
 package card.processor;
 
+import card.processor.domain.Account;
+import card.processor.domain.Card;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +19,7 @@ public class AccountTest {
     @Test
     public void  purchaseTest() {
         Card card = new Card(new BigDecimal(100_000));
-        card.getAccount().purchase(new BigDecimal(1_000));
+        card.getAccount().debit(new BigDecimal(1_000));
         Assertions.assertEquals(
                 new BigDecimal(99_000),
                 card.getAccount().getCommonBalance()

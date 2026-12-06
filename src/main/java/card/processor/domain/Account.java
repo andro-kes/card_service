@@ -1,4 +1,4 @@
-package card.processor;
+package card.processor.domain;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -47,17 +47,24 @@ public class Account {
     }
 
     /**
-     * Выполение списания денег с баланса счета
-     *
-     * @param amount сумма покупки
-     *
+     * обновляет баланс счета карты
+     * @param amount сумма транзакции
+     * @param type тип транзакции
      * @return решение по операции
-     *
-     * @throws IllegalArgumentException при отрицательной сумме списания
+     * @throws IllegalArgumentException при некорректном типе транзакции
      */
-    public PurchaseDecision purchase(BigDecimal amount) throws IllegalArgumentException {
+    public PurchaseDecision update(BigDecimal amount, TransactionType type) throws IllegalArgumentException {
         validateAmount(amount);
 
+        return switch (type) {
+            case CREDIT -> credit(amount);
+            case DEBIT -> debit(amount);
+            default -> throw new IllegalArgumentException("incorrect transaction type");
+        };
+    }
+
+    // снятие средств
+    private PurchaseDecision debit(BigDecimal amount) throws IllegalArgumentException {
         BigDecimal commonBalance = getCommonBalance();
         if (commonBalance.subtract(amount).signum() < 0) {
             return PurchaseDecision.DECLINED;
@@ -68,18 +75,8 @@ public class Account {
         return PurchaseDecision.POSTED;
     }
 
-    /**
-     * Внесение средств на баланс собственных средств
-     *
-     * @param amount сумма пополнения
-     *
-     * @return решение по операции
-     *
-     * @throws IllegalArgumentException при отрицательной сумме
-     */
-    public PurchaseDecision deposit(BigDecimal amount) throws IllegalArgumentException {
-        validateAmount(amount);
-
+    // пополнение средств
+    private PurchaseDecision credit(BigDecimal amount) throws IllegalArgumentException {
         balance = balance.add(amount);
         switchModeAfterOperation();
         return PurchaseDecision.POSTED;
