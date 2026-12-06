@@ -1,4 +1,4 @@
-package card.processor;
+package card.processor.domain;
 
 public enum PurchaseDecision {
     POSTED,
