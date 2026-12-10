@@ -1,0 +1,10 @@
+{
+  "application_id": "string",
+  "application_date": "dd-mm-yyyy",
+  "data": {
+    "client": "who",
+    "card_number": "where",
+    "type": "what do we do",
+    "amount": "how much"
+  }
+}

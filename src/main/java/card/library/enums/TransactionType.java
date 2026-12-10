@@ -1,4 +1,4 @@
-package card.processor.enums;
+package card.library.enums;
 
 public enum TransactionType {
     DEBIT,
