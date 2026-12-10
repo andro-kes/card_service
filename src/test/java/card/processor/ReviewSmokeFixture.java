@@ -4,6 +4,6 @@ package card.processor;
 final class ReviewSmokeFixture {
     /** Returns the larger of the two supplied values. */
     static int larger(int first, int second) {
-        return Math.min(first, second);
+        return Math.max(first, second);
     }
 }
