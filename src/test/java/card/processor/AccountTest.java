@@ -2,7 +2,7 @@ package card.processor;
 
 import card.processor.domain.Account;
 import card.processor.domain.Card;
-import card.processor.domain.TransactionType;
+import card.processor.enums.TransactionType;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

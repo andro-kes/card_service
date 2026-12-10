@@ -1,12 +1,14 @@
 package card.processor.domain;
 
+import card.processor.enums.CardStatus;
+import card.processor.enums.TransactionType;
 import lombok.Getter;
 import card.processor.utils.RandomUtil;
 
 import java.math.BigDecimal;
 
-import static card.processor.domain.CardStatus.ACTIVE;
-import static card.processor.domain.CardStatus.BLOCKED;
+import static card.processor.enums.CardStatus.ACTIVE;
+import static card.processor.enums.CardStatus.BLOCKED;
 
 public class Card {
     @Getter

@@ -1,5 +1,8 @@
 package card.processor.domain;
 
+import card.processor.enums.AccountMode;
+import card.processor.enums.PurchaseDecision;
+import card.processor.enums.TransactionType;
 import lombok.Getter;
 import lombok.Setter;
 

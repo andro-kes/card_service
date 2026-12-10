@@ -1,4 +1,4 @@
-package card.processor.domain;
+package card.processor.enums;
 
 public enum AccountMode {
     DEBIT,
