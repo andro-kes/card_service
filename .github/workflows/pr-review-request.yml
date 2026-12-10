@@ -1,0 +1,12 @@
+name: Request local PR review
+run-name: pr-review ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }}
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+permissions: {}
+jobs:
+  request:
+    if: github.event.pull_request.user.login == 'andro-kes' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Review requested"
