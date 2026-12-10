@@ -1,0 +1,155 @@
+asyncapi: 3.0.0
+info:
+  title: Kafka-контракт processor
+  version: 1.0.0
+defaultContentType: application/json
+channels:
+  commands:
+    address: card.commands.v1
+    messages:
+      Command: {$ref: '../integration/kafka.yaml#/components/messages/Command'}
+  operations:
+    address: card.operations.v1
+    messages:
+      OperationEvent: {$ref: '#/components/messages/OperationEvent'}
+operations:
+  receiveCommand:
+    action: receive
+    channel: {$ref: '#/channels/commands'}
+    description: При повторе commandId использует сохранённое решение.
+    bindings:
+      kafka:
+        groupId: {type: string, enum: [processor-commands-v1]}
+        bindingVersion: '0.5.0'
+  sendOperation:
+    action: send
+    channel: {$ref: '#/channels/operations'}
+    description: Публикует событие из outbox. Повторная отправка сохраняет eventId и sequence.
+components:
+  messages:
+    OperationEvent:
+      description: Ключ Kafka совпадает с accountId сообщения.
+      bindings:
+        kafka:
+          key: {type: string, minLength: 1}
+          bindingVersion: '0.5.0'
+      payload: {$ref: '#/components/schemas/OperationEvent'}
+      examples:
+        - name: purchase
+          payload:
+            type: PurchasePosted
+            schemaVersion: 1
+            eventId: event-1
+            commandId: command-1
+            applicationId: application-1
+            operationId: operation-1
+            accountId: demo
+            sequence: 1
+            occurredAt: '2026-12-10T09:01:01Z'
+            amount: '1200.00'
+            currency: RUB
+            balanceDelta: '-1200.00'
+            interestDelta: '0.00'
+            balanceAfter: '-200.00'
+            interestDueAfter: '0.00'
+            modeAfter: CREDIT
+        - name: declinedPurchase
+          payload:
+            type: PurchaseDeclined
+            schemaVersion: 1
+            eventId: event-2
+            commandId: command-2
+            applicationId: application-2
+            operationId: operation-2
+            accountId: demo
+            sequence: 2
+            occurredAt: '2026-12-10T09:02:01Z'
+            amount: '301.00'
+            currency: RUB
+            balanceDelta: '0.00'
+            interestDelta: '0.00'
+            balanceAfter: '-200.00'
+            interestDueAfter: '0.00'
+            modeAfter: CREDIT
+            reason: INSUFFICIENT_FUNDS
+        - name: deposit
+          payload:
+            type: DepositPosted
+            schemaVersion: 1
+            eventId: event-3
+            commandId: command-3
+            applicationId: application-3
+            operationId: operation-3
+            accountId: demo
+            sequence: 3
+            occurredAt: '2026-12-10T09:03:01Z'
+            amount: '50.00'
+            currency: RUB
+            balanceDelta: '50.00'
+            interestDelta: '0.00'
+            balanceAfter: '-150.00'
+            interestDueAfter: '0.00'
+            modeAfter: CREDIT
+        - name: interestAccrued
+          payload:
+            type: InterestAccrued
+            schemaVersion: 1
+            eventId: event-4
+            operationId: operation-4
+            accountId: demo
+            sequence: 4
+            occurredAt: '2026-12-11T00:00:00Z'
+            amount: '0.05'
+            currency: RUB
+            balanceDelta: '0.00'
+            interestDelta: '0.05'
+            balanceAfter: '-150.00'
+            interestDueAfter: '0.05'
+            modeAfter: CREDIT
+  schemas:
+    MoneyString:
+      type: string
+      pattern: '^-?(0|[1-9][0-9]*)\.[0-9]{2}$'
+      description: Рубли десятичной строкой с точкой и двумя цифрами копеек.
+    PositiveMoneyString:
+      type: string
+      pattern: '^(0|[1-9][0-9]*)\.[0-9]{2}$'
+      not: {const: '0.00'}
+    OperationEvent:
+      type: object
+      required: [eventId, type, schemaVersion, occurredAt, accountId, operationId, sequence, amount,
+                 currency, balanceDelta, interestDelta, balanceAfter, interestDueAfter, modeAfter]
+      properties:
+        eventId: {type: string, minLength: 1}
+        type: {enum: [PurchasePosted, PurchaseDeclined, DepositPosted, DepositDeclined, InterestAccrued]}
+        schemaVersion: {const: 1}
+        occurredAt: {type: string, format: date-time}
+        accountId: {type: string, minLength: 1}
+        operationId: {type: string, minLength: 1}
+        applicationId: {type: string, minLength: 1}
+        commandId: {type: string, minLength: 1}
+        sequence: {type: integer, minimum: 1, description: Порядковый номер решения в пределах счёта.}
+        amount: {$ref: '#/components/schemas/PositiveMoneyString'}
+        currency: {const: RUB}
+        balanceDelta: {$ref: '#/components/schemas/MoneyString'}
+        interestDelta: {$ref: '#/components/schemas/MoneyString'}
+        balanceAfter: {$ref: '#/components/schemas/MoneyString'}
+        interestDueAfter:
+          type: string
+          pattern: '^(0|[1-9][0-9]*)\.[0-9]{2}$'
+        modeAfter: {enum: [DEBIT, CREDIT]}
+        reason: {type: string, minLength: 1, description: Машиночитаемая причина отказа.}
+      allOf:
+        - if:
+            properties: {type: {const: InterestAccrued}}
+          then:
+            properties: {balanceDelta: {const: '0.00'}, applicationId: false, commandId: false}
+          else:
+            required: [applicationId, commandId]
+        - if:
+            properties: {type: {enum: [PurchaseDeclined, DepositDeclined]}}
+          then:
+            required: [reason]
+            properties: {balanceDelta: {const: '0.00'}, interestDelta: {const: '0.00'}}
+          else:
+            properties: {reason: false}

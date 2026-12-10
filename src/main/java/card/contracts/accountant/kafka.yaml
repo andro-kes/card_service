@@ -1,0 +1,19 @@
+asyncapi: 3.0.0
+info:
+  title: Kafka-контракт accountant
+  version: 1.0.0
+defaultContentType: application/json
+channels:
+  operations:
+    address: card.operations.v1
+    messages:
+      OperationEvent: {$ref: '../processor/kafka.yaml#/components/messages/OperationEvent'}
+operations:
+  recordOperation:
+    action: receive
+    channel: {$ref: '#/channels/operations'}
+    description: Копирует снимок операции в историю. Повтор eventId сохраняет одну строку. Начисление не требует заявки.
+    bindings:
+      kafka:
+        groupId: {type: string, enum: [accountant-history-v1]}
+        bindingVersion: '0.5.0'

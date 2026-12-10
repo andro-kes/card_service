@@ -1,0 +1,142 @@
+openapi: 3.1.0
+info:
+  title: integration — публичный HTTP API
+  version: 1.0.0
+  description: >-
+    Примеры начинаются с покупки на 1 200 ₽ по счёту demo. Ей соответствуют
+    application-1 в статусе заявки, command-1 в Kafka и operation-1 в выписке.
+paths:
+  /accounts/{accountId}/purchases:
+    post:
+      summary: Зарегистрировать покупку
+      parameters:
+        - {$ref: '#/components/parameters/AccountId'}
+        - {$ref: '#/components/parameters/RequestKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Purchase'}
+            example: {cardId: card-demo, amount: '1200.00'}
+      responses:
+        '202': {$ref: '#/components/responses/Accepted'}
+        '200': {$ref: '#/components/responses/Replay'}
+        '400': {description: Некорректный запрос или отсутствует Idempotency-Key.}
+        '404': {description: Неизвестный счёт.}
+        '409': {description: Ключ уже использован для другой операции или с другими параметрами.}
+  /accounts/{accountId}/deposits:
+    post:
+      summary: Зарегистрировать пополнение
+      parameters:
+        - {$ref: '#/components/parameters/AccountId'}
+        - {$ref: '#/components/parameters/RequestKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Deposit'}
+            example: {amount: '50.00'}
+      responses:
+        '202': {$ref: '#/components/responses/Accepted'}
+        '200': {$ref: '#/components/responses/Replay'}
+        '400': {description: Некорректный запрос или отсутствует Idempotency-Key.}
+        '404': {description: Неизвестный счёт.}
+        '409': {description: Ключ уже использован для другой операции или с другими параметрами.}
+  /applications/{id}:
+    get:
+      summary: Узнать статус заявки
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}, example: application-1}
+      responses:
+        '200':
+          description: Текущее состояние заявки.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Application'}
+              examples:
+                purchase: {value: {applicationId: application-1, status: POSTED, operationId: operation-1, balanceAfter: '-200.00', principalDebt: '200.00', modeAfter: CREDIT}}
+                declined: {value: {applicationId: application-2, status: DECLINED, operationId: operation-2, reason: INSUFFICIENT_FUNDS}}
+        '404': {description: Неизвестная заявка.}
+  /accounts/{accountId}/balance:
+    get:
+      summary: Прочитать актуальный баланс из processor
+      parameters:
+        - {$ref: '#/components/parameters/AccountId'}
+      responses:
+        '200':
+          description: Остаток, лимит, доступная сумма, основной долг и начисленные проценты (S07).
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - {$ref: '../processor/api.yaml#/components/schemas/Balance'}
+                  - required: [principalDebt, interestDue]
+              example: {balance: -200, creditLimit: 500, available: 300, principalDebt: 200, interestDue: 0}
+        '404': {description: Неизвестный счёт.}
+  /accounts/{accountId}/operations:
+    get:
+      summary: Получить выписку из accountant
+      parameters:
+        - {$ref: '#/components/parameters/AccountId'}
+        - {$ref: '../accountant/api.yaml#/components/parameters/Page'}
+        - {$ref: '../accountant/api.yaml#/components/parameters/Size'}
+      responses:
+        '200':
+          description: Страница выписки в порядке от новых операций к старым.
+          content:
+            application/json:
+              schema: {$ref: '../accountant/api.yaml#/components/schemas/HistoryPage'}
+        '404': {description: Неизвестный счёт.}
+        '503': {description: Сервис выписки недоступен.}
+components:
+  parameters:
+    AccountId: {name: accountId, in: path, required: true, schema: {type: string}, example: demo}
+    RequestKey: {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 1}, example: request-1}
+  responses:
+    Accepted:
+      description: Новая заявка сохранена и ожидает решения.
+      headers:
+        Location: {required: true, schema: {type: string}, example: /applications/application-1}
+      content:
+        application/json:
+          schema:
+            allOf:
+              - {$ref: '#/components/schemas/Application'}
+              - {properties: {status: {const: PENDING}}}
+          example: {applicationId: application-1, status: PENDING}
+    Replay:
+      description: Повтор с тем же ключом и параметрами возвращает прежнюю заявку и её текущий статус.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Application'}
+  schemas:
+    Deposit:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: string
+          description: Положительная сумма в рублях, максимум два знака после точки.
+          pattern: '^(0\.(0[1-9]|[1-9][0-9]?)|[1-9][0-9]*(\.[0-9]{1,2})?)$'
+    Purchase:
+      allOf:
+        - {$ref: '#/components/schemas/Deposit'}
+        - type: object
+          required: [cardId]
+          properties: {cardId: {type: string, minLength: 1}}
+    Application:
+      type: object
+      required: [applicationId, status]
+      properties:
+        applicationId: {type: string}
+        status: {enum: [PENDING, POSTED, DECLINED]}
+        operationId: {type: string}
+        balanceAfter: {type: string, description: Остаток в рублях с двумя знаками после точки.}
+        principalDebt: {type: string, description: Основной долг в том же формате.}
+        modeAfter: {enum: [DEBIT, CREDIT]}
+        reason: {type: string}
+      allOf:
+        - if: {properties: {status: {const: POSTED}}}
+          then: {required: [operationId, balanceAfter, principalDebt, modeAfter]}
+        - if: {properties: {status: {const: DECLINED}}}
+          then: {required: [operationId, reason]}

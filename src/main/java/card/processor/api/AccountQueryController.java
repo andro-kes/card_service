@@ -17,13 +17,13 @@ public class AccountQueryController {
     this.account = account;
     }
 
-    @GetMapping("/accounts/{id}")
+    @GetMapping("/internal/accounts/{id}")
     public ResponseEntity<GetAccountInfoResponseDTO> getAccountInfo(@PathVariable("id") String id) {
         GetAccountInfoResponseDTO response = new GetAccountInfoResponseDTO()
                 .setBalance(account.getBalance())
-                .setLimit(account.getLimit());
+                .setLimit(account.getLimit())
+                .setAccountMode(account.getMode());
         return ResponseEntity.ok(response);
     }
-
 
 }

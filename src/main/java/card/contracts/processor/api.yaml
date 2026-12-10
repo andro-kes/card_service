@@ -1,0 +1,30 @@
+openapi: 3.1.0
+info:
+  title: processor — внутренний HTTP API
+  version: 1.0.0
+paths:
+  /internal/accounts/{id}:
+    get:
+      summary: Получить информацию по аккаунту
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}, example: demo}
+      responses:
+        '200':
+          description: Суммы в рублях. Отрицательный баланс означает основной долг.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Balance'}
+              examples:
+                initial: {value: {balance: 1000, creditLimit: 500, available: 1500}}
+                afterPurchase: {value: {balance: -200, creditLimit: 500, available: 300}}
+        '404':
+          description: Счёт отсутствует.
+components:
+  schemas:
+    Balance:
+      type: object
+      required: [balance, creditLimit, accountMode]
+      properties:
+        balance: {type: number}
+        creditLimit: {type: number, minimum: 0}
+        accountMode: {type: string}
