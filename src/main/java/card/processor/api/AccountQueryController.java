@@ -17,7 +17,7 @@ public class AccountQueryController {
     this.account = account;
     }
 
-    @GetMapping("internal/accounts/{id}")
+    @GetMapping("/internal/accounts/{id}")
     public ResponseEntity<GetAccountInfoResponseDTO> getAccountInfo(@PathVariable("id") String id) {
         GetAccountInfoResponseDTO response = new GetAccountInfoResponseDTO()
                 .setBalance(account.getBalance())
