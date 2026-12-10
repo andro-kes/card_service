@@ -1,195 +1,51 @@
 openapi: 3.1.0
 info:
-  title: integration — публичный HTTP API
+  title: integration — регистрация транзакций
   version: 1.0.0
-  description: Клиент передаёт Transaction. URL определяет вид операции, operationKey связывает повторы одного запроса.
 paths:
-  /purchases:
+  /cards/:
     post:
-      summary: Зарегистрировать покупку
-      description: Для новой заявки И создаёт applicationId. Для П готовится команда PurchaseRequested.
+      operationId: createTransaction
+      summary: Принять заявку на списание или пополнение
+      description: Для каждого запроса контроллер генерирует ID и сохраняет JSON транзакции в памяти под этим ID.
       requestBody:
         required: true
         content:
           application/json:
-            example:
-              cardNumber: "7000000001"
-              amount: "1200.00"
-              operationKey: request-1
+            examples:
+              debit:
+                summary: Списание
+                value: {client: customer-demo, card_number: "7000000001", type: DEBIT, amount: 1200.00}
+              credit:
+                summary: Пополнение
+                value: {client: customer-demo, card_number: "7000000001", type: CREDIT, amount: 50.00}
             schema:
-              title: Transaction
+              title: TransactionDTO
               type: object
-              required: [cardNumber, amount, operationKey]
+              description: Обязательно тело запроса. Для отдельных полей контроллер пока не проверяет обязательность.
               properties:
-                cardNumber: {type: string, minLength: 1, description: Номер карты пользователя.}
-                amount:
-                  type: string
-                  description: Положительная сумма в рублях с точностью до копейки.
-                  pattern: '^(0\.(0[1-9]|[1-9][0-9]?)|[1-9][0-9]*(\.[0-9]{1,2})?)$'
-                operationKey: {type: string, minLength: 1, description: Уникальный ключ запроса клиента.}
+                client: {type: [string, 'null']}
+                card_number: {type: [string, 'null'], description: Номер карты.}
+                type: {enum: [DEBIT, CREDIT, null], description: 'DEBIT — списание, CREDIT — пополнение.'}
+                amount: {type: [number, 'null'], description: Сумма операции в рублях.}
       responses:
         '202':
-          description: Заявка принята в обработку.
+          description: Заявка сохранена в памяти.
           headers:
-            Location: {required: true, schema: {type: string}, example: /applications/application-1}
+            Location:
+              required: true
+              description: Путь содержит тот же ID, что и ответ. GET по этому пути пока не реализован.
+              schema: {type: string, format: uri-reference}
+              example: /applications/012345678
           content:
             application/json:
-              example: {applicationId: application-1, status: PENDING}
+              example: {application_id: "012345678", status: PENDING}
               schema:
+                title: CreateTransactionResponseDTO
                 type: object
-                required: [applicationId, status]
+                required: [application_id, status]
                 properties:
-                  applicationId: {type: string}
+                  application_id: {type: string, description: Идентификатор заявки.}
                   status: {const: PENDING}
-        '200':
-          description: Повтор того же запроса. Возвращается прежняя заявка в том же формате, что и при GET статуса.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [applicationId, status]
-                description: Для POSTED обязательны operationId, balanceAfter, principalDebt и modeAfter. Для DECLINED — operationId и reason.
-                properties:
-                  applicationId: {type: string}
-                  status: {enum: [PENDING, POSTED, DECLINED]}
-                  operationId: {type: string}
-                  balanceAfter: {type: string}
-                  principalDebt: {type: string}
-                  modeAfter: {enum: [DEBIT, CREDIT]}
-                  reason: {type: string}
-                allOf:
-                  - if: {properties: {status: {const: POSTED}}}
-                    then: {required: [operationId, balanceAfter, principalDebt, modeAfter]}
-                  - if: {properties: {status: {const: DECLINED}}}
-                    then: {required: [operationId, reason]}
-              example: {applicationId: application-1, status: PENDING}
-        '400': {description: Отсутствует обязательное поле или некорректна сумма.}
-        '404': {description: Неизвестный номер карты.}
-        '409': {description: 'Этот operationKey уже использован для другой карты, суммы или вида операции.'}
-  /deposits:
-    post:
-      summary: Зарегистрировать пополнение
-      description: Для новой заявки И создаёт applicationId. Для П готовится команда DepositRequested.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            example:
-              cardNumber: "7000000001"
-              amount: "50.00"
-              operationKey: request-3
-            schema:
-              title: Transaction
-              type: object
-              required: [cardNumber, amount, operationKey]
-              properties:
-                cardNumber: {type: string, minLength: 1, description: Номер карты пользователя.}
-                amount:
-                  type: string
-                  description: Положительная сумма в рублях с точностью до копейки.
-                  pattern: '^(0\.(0[1-9]|[1-9][0-9]?)|[1-9][0-9]*(\.[0-9]{1,2})?)$'
-                operationKey: {type: string, minLength: 1, description: Уникальный ключ запроса клиента.}
-      responses:
-        '202':
-          description: Заявка принята в обработку.
-          headers:
-            Location: {required: true, schema: {type: string}, example: /applications/application-3}
-          content:
-            application/json:
-              example: {applicationId: application-3, status: PENDING}
-              schema:
-                type: object
-                required: [applicationId, status]
-                properties:
-                  applicationId: {type: string}
-                  status: {const: PENDING}
-        '200':
-          description: Повтор того же запроса. Возвращается прежняя заявка в том же формате, что и при GET статуса.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [applicationId, status]
-                description: Для POSTED обязательны operationId, balanceAfter, principalDebt и modeAfter. Для DECLINED — operationId и reason.
-                properties:
-                  applicationId: {type: string}
-                  status: {enum: [PENDING, POSTED, DECLINED]}
-                  operationId: {type: string}
-                  balanceAfter: {type: string}
-                  principalDebt: {type: string}
-                  modeAfter: {enum: [DEBIT, CREDIT]}
-                  reason: {type: string}
-                allOf:
-                  - if: {properties: {status: {const: POSTED}}}
-                    then: {required: [operationId, balanceAfter, principalDebt, modeAfter]}
-                  - if: {properties: {status: {const: DECLINED}}}
-                    then: {required: [operationId, reason]}
-              example: {applicationId: application-3, status: PENDING}
-        '400': {description: Отсутствует обязательное поле или некорректна сумма.}
-        '404': {description: Неизвестный номер карты.}
-        '409': {description: 'Этот operationKey уже использован для другой карты, суммы или вида операции.'}
-  /applications/{id}:
-    get:
-      summary: Узнать статус заявки
-      parameters:
-        - {name: id, in: path, required: true, schema: {type: string}, example: application-1}
-      responses:
-        '200':
-          description: Статус из хранилища integration. После обработки команды его обновляет слушатель результата.
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [applicationId, status]
-                description: Для POSTED обязательны operationId, balanceAfter, principalDebt и modeAfter. Для DECLINED — operationId и reason.
-                properties:
-                  applicationId: {type: string}
-                  status: {enum: [PENDING, POSTED, DECLINED]}
-                  operationId: {type: string}
-                  balanceAfter: {type: string}
-                  principalDebt: {type: string}
-                  modeAfter: {enum: [DEBIT, CREDIT]}
-                  reason: {type: string}
-                allOf:
-                  - if: {properties: {status: {const: POSTED}}}
-                    then: {required: [operationId, balanceAfter, principalDebt, modeAfter]}
-                  - if: {properties: {status: {const: DECLINED}}}
-                    then: {required: [operationId, reason]}
-              examples:
-                purchase: {value: {applicationId: application-1, status: POSTED, operationId: operation-1, balanceAfter: '-200.00', principalDebt: '200.00', modeAfter: CREDIT}}
-                declined: {value: {applicationId: application-2, status: DECLINED, operationId: operation-2, reason: INSUFFICIENT_FUNDS}}
-        '404': {description: Неизвестная заявка.}
-  /accounts/{accountId}/balance:
-    get:
-      summary: Прочитать актуальный баланс из processor
-      parameters:
-        - {$ref: '#/components/parameters/AccountId'}
-      responses:
-        '200':
-          description: Остаток, лимит, доступная сумма, основной долг и начисленные проценты (S07).
-          content:
-            application/json:
-              schema:
-                allOf:
-                  - {$ref: '../processor/api.yaml#/components/schemas/Balance'}
-                  - required: [principalDebt, interestDue]
-              example: {balance: -200, creditLimit: 500, available: 300, principalDebt: 200, interestDue: 0}
-        '404': {description: Неизвестный счёт.}
-  /accounts/{accountId}/operations:
-    get:
-      summary: Получить выписку из accountant
-      parameters:
-        - {$ref: '#/components/parameters/AccountId'}
-        - {$ref: '../accountant/api.yaml#/components/parameters/Page'}
-        - {$ref: '../accountant/api.yaml#/components/parameters/Size'}
-      responses:
-        '200':
-          description: Страница выписки в порядке от новых операций к старым.
-          content:
-            application/json:
-              schema: {$ref: '../accountant/api.yaml#/components/schemas/HistoryPage'}
-        '404': {description: Неизвестный счёт.}
-        '503': {description: Сервис выписки недоступен.}
-components:
-  parameters:
-    AccountId: {name: accountId, in: path, required: true, schema: {type: string}, example: demo}
+        '400':
+          description: Тело запроса отсутствует или JSON не удалось прочитать как TransactionDTO.

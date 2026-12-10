@@ -19,7 +19,7 @@ public class ApplicationController {
     }
 
     @PostMapping("/cards/")
-    public ResponseEntity<CreateTransactionResponseDTO> createPurchase(@RequestBody TransactionDTO body) {
+    public ResponseEntity<CreateTransactionResponseDTO> createTransaction(@RequestBody TransactionDTO body) {
         var applicationId = RandomUtil.generateApplicationId();
 
         // TODO отправка в кафку
