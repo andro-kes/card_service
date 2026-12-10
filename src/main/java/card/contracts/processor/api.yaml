@@ -23,7 +23,7 @@ components:
   schemas:
     Balance:
       type: object
-      required: [balance, creditLimit, available]
+      required: [balance, creditLimit, accountMode]
       properties:
         balance: {type: number}
         creditLimit: {type: number, minimum: 0}
