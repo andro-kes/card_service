@@ -1,14 +1,14 @@
 package card.processor;
 
-import card.processor.domain.Card;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import java.math.BigDecimal;
 
+@SpringBootApplication
 public class Main{
 
     public static void main(String[] args) {
-        Card card = new Card(new BigDecimal(100_000));
-        card.getAccount().credit(new BigDecimal(1_000));
-        System.out.println(card.getAccount().getCommonBalance());
+        SpringApplication.run(Main.class);
     }
 }
