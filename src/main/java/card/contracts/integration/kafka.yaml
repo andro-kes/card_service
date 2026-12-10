@@ -1,0 +1,96 @@
+asyncapi: 3.0.0
+info:
+  title: Kafka-контракт integration
+  version: 1.0.0
+defaultContentType: application/json
+channels:
+  commands:
+    address: card.commands.v1
+    messages:
+      Command: {$ref: '#/components/messages/Command'}
+  operations:
+    address: card.operations.v1
+    messages:
+      OperationEvent: {$ref: '../processor/kafka.yaml#/components/messages/OperationEvent'}
+operations:
+  sendCommand:
+    action: send
+    channel: {$ref: '#/channels/commands'}
+    description: Публикует команду из outbox с тем же commandId при повторной отправке.
+  receiveResult:
+    action: receive
+    channel: {$ref: '#/channels/operations'}
+    description: Обновляет заявку по applicationId. Для InterestAccrued заявка отсутствует.
+    bindings:
+      kafka:
+        groupId: {type: string, enum: [integration-results-v1]}
+        bindingVersion: '0.5.0'
+components:
+  messages:
+    Command:
+      description: Ключ Kafka совпадает с accountId сообщения.
+      bindings:
+        kafka:
+          key: {type: string, minLength: 1}
+          bindingVersion: '0.5.0'
+      payload: {$ref: '#/components/schemas/Command'}
+      examples:
+        - name: purchase
+          payload:
+            type: PurchaseRequested
+            schemaVersion: 1
+            commandId: command-1
+            applicationId: application-1
+            accountId: demo
+            customerId: customer-demo
+            cardId: card-demo
+            occurredAt: '2026-12-10T09:01:00Z'
+            amount: '1200.00'
+            currency: RUB
+        - name: declinedPurchase
+          payload:
+            type: PurchaseRequested
+            schemaVersion: 1
+            commandId: command-2
+            applicationId: application-2
+            accountId: demo
+            customerId: customer-demo
+            cardId: card-demo
+            occurredAt: '2026-12-10T09:02:00Z'
+            amount: '301.00'
+            currency: RUB
+        - name: deposit
+          payload:
+            type: DepositRequested
+            schemaVersion: 1
+            commandId: command-3
+            applicationId: application-3
+            accountId: demo
+            customerId: customer-demo
+            occurredAt: '2026-12-10T09:03:00Z'
+            amount: '50.00'
+            currency: RUB
+  schemas:
+    PositiveMoneyString:
+      description: Положительная сумма в рублях с двумя знаками после точки.
+      type: string
+      pattern: '^(0|[1-9][0-9]*)\.[0-9]{2}$'
+      not: {const: '0.00'}
+    Command:
+      type: object
+      required: [commandId, applicationId, accountId, customerId, type, schemaVersion, occurredAt, amount, currency]
+      properties:
+        commandId: {type: string, minLength: 1}
+        applicationId: {type: string, minLength: 1}
+        accountId: {type: string, minLength: 1}
+        customerId: {type: string, minLength: 1}
+        cardId: {type: string, minLength: 1}
+        type: {enum: [PurchaseRequested, DepositRequested]}
+        schemaVersion: {const: 1}
+        occurredAt: {type: string, format: date-time}
+        amount: {$ref: '#/components/schemas/PositiveMoneyString'}
+        currency: {const: RUB}
+      if:
+        properties: {type: {const: PurchaseRequested}}
+      then:
+        required: [cardId]

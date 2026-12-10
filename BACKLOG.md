@@ -111,7 +111,7 @@
 
 **Теория.** [Spring, Building a RESTful Web Service](https://spring.io/guides/gs/rest-service/), разделы о representation class и controller. Перечитай разделы «Контракт Kafka» и «Контракт фронта» в ARCHITECTURE.md.
 
-**Где дорабатываем.** Каталог `contracts/` в корне проекта. Примеры описывают обмен между `integration`, `processor` и `accountant`.
+**Где дорабатываем.** В `src/main/java/card/contracts/` у каждого сервиса (`integration`, `processor`, `accountant`) есть `api.yaml` для HTTP и `kafka.yaml` для сообщений Kafka. Примеры лежат рядом со схемами.
 
 **Что дорабатываем.** Для `integration` опиши HTTP-запрос покупки, ответ 202 и ответ на запрос статуса. Покажи, как из заявки в `integration` получается команда для `processor`, из решения `processor` — событие, а из события — строка выписки в `accountant`. Добавь примеры отказа и пополнения. Для каждого сообщения укажи обязательные поля и формат денежных сумм.
 

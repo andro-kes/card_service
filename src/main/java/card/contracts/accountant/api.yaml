@@ -1,0 +1,63 @@
+openapi: 3.1.0
+info:
+  title: accountant — внутренняя выписка
+  version: 1.0.0
+paths:
+  /internal/accounts/{id}/operations:
+    get:
+      summary: Получить операции по убыванию sequence
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}, example: demo}
+        - {$ref: '#/components/parameters/Page'}
+        - {$ref: '#/components/parameters/Size'}
+      responses:
+        '200':
+          description: Страница выписки. Если операций нет, возвращается пустой массив.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HistoryPage'}
+              example:
+                - eventId: event-1
+                  operationId: operation-1
+                  accountId: demo
+                  sequence: 1
+                  occurredAt: '2026-12-10T09:01:01Z'
+                  type: PurchasePosted
+                  status: POSTED
+                  amount: '1200.00'
+                  currency: RUB
+                  balanceDelta: '-1200.00'
+                  interestDelta: '0.00'
+                  balanceAfter: '-200.00'
+                  interestDueAfter: '0.00'
+components:
+  parameters:
+    Page: {name: page, in: query, schema: {type: integer, minimum: 0, default: 0}}
+    Size: {name: size, in: query, schema: {type: integer, minimum: 1, default: 20}}
+  schemas:
+    HistoryPage:
+      type: array
+      items:
+        type: object
+        description: Снимок из события processor. Суммы в рублях строкой с двумя знаками после точки.
+        required: [eventId, operationId, accountId, sequence, occurredAt, type, status, amount, currency,
+                   balanceDelta, interestDelta, balanceAfter, interestDueAfter]
+        properties:
+          eventId: {type: string}
+          operationId: {type: string}
+          accountId: {type: string}
+          sequence: {type: integer, minimum: 1}
+          occurredAt: {type: string, format: date-time}
+          type: {enum: [PurchasePosted, PurchaseDeclined, DepositPosted, DepositDeclined, InterestAccrued]}
+          status: {enum: [POSTED, DECLINED]}
+          amount: {type: string}
+          currency: {const: RUB}
+          balanceDelta: {type: string}
+          interestDelta: {type: string}
+          balanceAfter: {type: string}
+          interestDueAfter: {type: string}
+          reason: {type: string}
+        if: {properties: {status: {const: DECLINED}}}
+        then:
+          required: [reason]
+          properties: {balanceDelta: {const: '0.00'}, interestDelta: {const: '0.00'}}

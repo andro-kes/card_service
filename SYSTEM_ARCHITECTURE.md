@@ -21,9 +21,10 @@
 card-service/
 ├── pom.xml                     родительский POM, версии зависимостей, список трёх модулей
 ├── compose.yaml                локальные PostgreSQL и Kafka
-├── contracts/
-│   ├── card.commands.v1/       примеры JSON покупки и пополнения
-│   └── card.operations.v1/     примеры успеха, отказа и начисления
+├── src/main/java/card/contracts/  HTTP- и Kafka-контракты S02
+│   ├── integration/            публичный API, отправка команд и чтение результатов
+│   ├── processor/              внутренний API, обработка команд и публикация событий
+│   └── accountant/             внутренняя выписка и чтение событий
 ├── integration/                приём JSON, статус заявки, чтение данных для фронта
 ├── processor/                  решение по операции, деньги, график и проценты
 └── accountant/                 история по событиям processor
