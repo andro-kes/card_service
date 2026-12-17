@@ -7,9 +7,16 @@ import java.math.BigDecimal;
 
 public record TransactionDTO (
 
+    // personal identifier of client
     String client,
+
+    // number of card
     @JsonProperty("card_number") String cardNumber,
+
+    // type of transaction (CREDIT, DEBIT)
     TransactionType type,
+
+    // money
     BigDecimal amount
 
 ){}

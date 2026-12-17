@@ -24,6 +24,8 @@ public class ApplicationController {
 
         // TODO отправка в кафку
         var payload = jsonMapper.writeValueAsString(body);
+        // temporary saving
+        // пока что сервис не вызывается, заявка просто сохраняется в мапе
         Storage.storage.put(applicationId, payload);
 
         return ResponseEntity.accepted()
