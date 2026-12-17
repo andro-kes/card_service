@@ -17,6 +17,7 @@
 
     <properties>
         <java.version>21</java.version>
+        <exec.mainClass>card.processor.Main</exec.mainClass>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
@@ -54,9 +55,6 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <version>3.8.0</version>
-                <configuration>
-                    <mainClass>card.processor.Main</mainClass>
-                </configuration>
             </plugin>
         </plugins>
     </build>

@@ -1,19 +1,101 @@
-asyncapi: 3.0.0
-info:
-  title: Kafka-контракт accountant
-  version: 1.0.0
-defaultContentType: application/json
-channels:
-  operations:
-    address: card.operations.v1
-    messages:
-      OperationEvent: {$ref: '../processor/kafka.yaml#/components/messages/OperationEvent'}
-operations:
-  recordOperation:
-    action: receive
-    channel: {$ref: '#/channels/operations'}
-    description: Копирует снимок операции в историю. Повтор eventId сохраняет одну строку. Начисление не требует заявки.
-    bindings:
-      kafka:
-        groupId: {type: string, enum: [accountant-history-v1]}
-        bindingVersion: '0.5.0'
+# Сервис выписки читает результаты П в собственной группе. Каждое решение даёт одну строку истории.
+# И — integration, П — processor. Ключ Kafka указан отдельно от тела сообщения.
+
+card.operations.v1:
+  пишет: processor
+  читают:
+    integration: Группа integration-results-v1 обновляет статус заявки по applicationId.
+    accountant: Группа accountant-history-v1 добавляет решение в выписку по eventId.
+  ключ Kafka: accountId
+  # Каждый элемент — отдельное полное JSON-сообщение. Все поля в примере обязательны для этого типа.
+  # Денежные поля — строки в рублях с двумя знаками. При отказе обязательна причина reason.
+  сообщения:
+    # Покупка прошла. Исходный баланс 1 000 ₽, лимит 500 ₽.
+    - type: PurchasePosted
+      schemaVersion: 1
+      eventId: event-1                           # ID события. Получатели распознают повтор по этому полю.
+      commandId: command-1                       # ID входящей команды.
+      applicationId: application-1               # По этому ID И обновляет заявку клиента.
+      operationId: operation-1                   # ID решения П. Попадает в выписку.
+      accountId: demo                            # Счёт, найденный процессором по номеру карты.
+      sequence: 1                                # Порядковый номер решения по счёту.
+      occurredAt: "2026-12-10T09:01:01Z"         # Время решения П, UTC.
+      amount: "1200.00"                          # Исходная сумма операции в рублях.
+      currency: RUB
+      balanceDelta: "-1200.00"                   # Изменение баланса со знаком.
+      interestDelta: "0.00"                      # Изменение начисленных процентов со знаком.
+      balanceAfter: "-200.00"                    # Баланс после решения.
+      interestDueAfter: "0.00"                   # Непогашенные проценты после решения.
+      modeAfter: CREDIT                          # CREDIT при отрицательном балансе, иначе DEBIT.
+
+    # В покупке отказано. Запросили 301 ₽, доступно 300 ₽. Оба движения нулевые.
+    - type: PurchaseDeclined
+      schemaVersion: 1
+      eventId: event-2
+      commandId: command-2
+      applicationId: application-2
+      operationId: operation-2
+      accountId: demo
+      sequence: 2
+      occurredAt: "2026-12-10T09:02:01Z"
+      amount: "301.00"
+      currency: RUB
+      balanceDelta: "0.00"
+      interestDelta: "0.00"
+      balanceAfter: "-200.00"
+      interestDueAfter: "0.00"
+      modeAfter: CREDIT
+      reason: INSUFFICIENT_FUNDS
+
+    # Пополнение прошло. Баланс вырос с −200 до −150 ₽.
+    - type: DepositPosted
+      schemaVersion: 1
+      eventId: event-3
+      commandId: command-3
+      applicationId: application-3
+      operationId: operation-3
+      accountId: demo
+      sequence: 3
+      occurredAt: "2026-12-10T09:03:01Z"
+      amount: "50.00"
+      currency: RUB
+      balanceDelta: "50.00"
+      interestDelta: "0.00"
+      balanceAfter: "-150.00"
+      interestDueAfter: "0.00"
+      modeAfter: CREDIT
+
+    # П начислил проценты. Клиентской заявки и команды у этого события нет.
+    - type: InterestAccrued
+      schemaVersion: 1
+      eventId: event-4
+      operationId: operation-4
+      accountId: demo
+      sequence: 4
+      occurredAt: "2026-12-11T00:00:00Z"
+      amount: "0.05"
+      currency: RUB
+      balanceDelta: "0.00"
+      interestDelta: "0.05"
+      balanceAfter: "-150.00"
+      interestDueAfter: "0.05"
+      modeAfter: CREDIT
+
+    # В пополнении отказано. Пример причины — карта другого клиента.
+    - type: DepositDeclined
+      schemaVersion: 1
+      eventId: event-5
+      commandId: command-5
+      applicationId: application-5
+      operationId: operation-5
+      accountId: demo
+      sequence: 5
+      occurredAt: "2026-12-11T09:00:00Z"
+      amount: "50.00"
+      currency: RUB
+      balanceDelta: "0.00"
+      interestDelta: "0.00"
+      balanceAfter: "-150.00"
+      interestDueAfter: "0.05"
+      modeAfter: CREDIT
+      reason: CARD_OWNER_MISMATCH

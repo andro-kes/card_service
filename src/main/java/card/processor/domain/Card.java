@@ -1,9 +1,9 @@
 package card.processor.domain;
 
 import card.processor.enums.CardStatus;
-import card.processor.enums.TransactionType;
+import card.library.enums.TransactionType;
 import lombok.Getter;
-import card.processor.utils.RandomUtil;
+import card.library.utils.RandomUtil;
 
 import java.math.BigDecimal;
 
