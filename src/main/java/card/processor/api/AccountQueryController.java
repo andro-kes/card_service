@@ -5,6 +5,7 @@ import card.processor.dto.GetAccountInfoResponseDTO;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
@@ -24,6 +25,14 @@ public class AccountQueryController {
                 .setLimit(account.getLimit())
                 .setAccountMode(account.getMode());
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/internal/accounts/{id}")
+    public void postTransaction(@PathVariable("id") String id) {
+        // вызвать сервис транзакций
+        // получить ответ
+        // оставить response
+        // вернуть response
     }
 
 }
