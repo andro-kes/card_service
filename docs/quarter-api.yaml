@@ -1,0 +1,172 @@
+openapi: 3.1.0
+info:
+  title: card-service · целевой контракт после SO6
+  version: 2.0.0
+  description: Суммы в рублях. Повтор POST возвращает прежний ID и текущий статус.
+paths:
+  /cards/:
+    post:
+      operationId: issueCard
+      summary: Выпустить карту и открыть счёт
+      parameters:
+        - $ref: '#/components/parameters/RequestKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [client_id, limit]
+              properties:
+                client_id: {$ref: '#/components/schemas/Id'}
+                limit: {type: number, minimum: 0, maximum: 92233720368547758.07, multipleOf: 0.01}
+            example: {client_id: c1, limit: 500.00}
+      responses:
+        '202': {$ref: '#/components/responses/Accepted'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '404': {$ref: '#/components/responses/Missing'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /cards/{id}:
+    post:
+      operationId: processTransaction
+      summary: Списать с карты или пополнить её счёт
+      parameters:
+        - $ref: '#/components/parameters/RequestKey'
+        - name: id
+          description: card_id из успешного выпуска
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Id'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [client_id, type, amount]
+              properties:
+                client_id: {$ref: '#/components/schemas/Id'}
+                type: {type: string, enum: [DEBIT, CREDIT]}
+                amount: {type: number, minimum: 0.01, maximum: 92233720368547758.07, multipleOf: 0.01}
+            example: {client_id: c1, type: DEBIT, amount: 1200.00}
+      responses:
+        '202': {$ref: '#/components/responses/Accepted'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '404': {$ref: '#/components/responses/Missing'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /applications/{id}:
+    get:
+      operationId: getApplication
+      summary: Получить состояние заявки или итог
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {$ref: '#/components/schemas/Id'}
+      responses:
+        '200':
+          description: Состояние на момент чтения с неизменяемым снимком решения
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Result'}
+              examples:
+                pending:
+                  value: {application_id: a1, status: PENDING}
+                issued:
+                  value: {application_id: a1, status: ISSUED, card_id: k1, card_number: '000123', account_id: b1}
+                posted:
+                  value: {application_id: a2, status: POSTED, operation_id: o2, type: DEBIT, amount: 1200, balance: -200, available: 300, mode: CREDIT}
+                declined:
+                  value: {application_id: a3, status: DECLINED, reason: INSUFFICIENT_FUNDS, operation_id: o3, type: DEBIT, amount: 301, balance: -200, available: 300, mode: CREDIT}
+                missingCard:
+                  value: {application_id: a4, status: DECLINED, reason: CARD_NOT_FOUND, operation_id: o4, type: DEBIT, amount: 10}
+                failed:
+                  value: {application_id: a5, status: FAILED, reason: NUMBER_ALLOCATION_FAILED}
+        '404': {$ref: '#/components/responses/Missing'}
+components:
+  parameters:
+    RequestKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: {type: string, minLength: 1, maxLength: 128, pattern: '\S'}
+      example: issue-1
+  responses:
+    Accepted:
+      description: Регистрация подтверждена или найден повтор
+      headers:
+        Location:
+          required: true
+          schema: {type: string, format: uri-reference}
+          example: /applications/a1
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Receipt'}
+          example: {application_id: a1, status: PENDING}
+    Invalid:
+      description: Некорректный запрос
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {code: INVALID_FIELD, field: amount}
+    Missing:
+      description: Клиент при регистрации или заявка при чтении не найдены
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Conflict:
+      description: Другие параметры под использованным ключом клиента
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Id: {type: string, minLength: 1, pattern: '\S'}
+    Error:
+      type: object
+      required: [code]
+      properties:
+        code: {type: string}
+        field: {type: string}
+    Receipt:
+      type: object
+      required: [application_id, status]
+      properties:
+        application_id: {$ref: '#/components/schemas/Id'}
+        status: {type: string, enum: [PENDING, ISSUED, POSTED, DECLINED, FAILED]}
+    Result:
+      allOf:
+        - $ref: '#/components/schemas/Receipt'
+        - type: object
+          properties:
+            card_id: {$ref: '#/components/schemas/Id'}
+            card_number: {type: string}
+            account_id: {$ref: '#/components/schemas/Id'}
+            operation_id: {$ref: '#/components/schemas/Id'}
+            type: {enum: [DEBIT, CREDIT]}
+            amount: {type: number}
+            balance: {type: number}
+            available: {type: number}
+            mode: {enum: [CREDIT, DEBIT]}
+            reason: {type: string}
+          oneOf:
+            - properties: {status: {const: PENDING}}
+            - properties: {status: {const: ISSUED}}
+              required: [card_id, card_number, account_id]
+            - properties: {status: {const: POSTED}}
+              required: [operation_id, type, amount, balance, available, mode]
+            - properties: {status: {const: DECLINED}}
+              required: [reason]
+              if:
+                properties: {reason: {const: CARD_NOT_FOUND}}
+              then:
+                required: [operation_id, type, amount]
+                not:
+                  anyOf:
+                    - required: [balance]
+                    - required: [available]
+                    - required: [mode]
+            - properties: {status: {const: FAILED}}
+              required: [reason]
+      unevaluatedProperties: false

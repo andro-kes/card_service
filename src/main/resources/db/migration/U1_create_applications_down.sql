@@ -1,0 +1,1 @@
+drop schema applications cascade;
