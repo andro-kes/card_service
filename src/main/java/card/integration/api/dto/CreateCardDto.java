@@ -1,5 +1,6 @@
 package card.integration.api.dto;
 
+import card.integration.enums.Actions;
 import lombok.Getter;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -17,6 +18,9 @@ public class CreateCardDto implements BaseDto {
     private String client;
 
     private BigDecimal limit;
+
+    @Getter
+    private final Actions action = Actions.CREATE_CARD;
 
     public CreateCardDto() {
         this.jsonMapper = JsonMapper.shared();

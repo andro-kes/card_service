@@ -31,6 +31,7 @@ public class ApplicationService {
                 applicationId,
                 data.getClient(),
                 null,
+                data.getAction(),
                 payload
         );
 

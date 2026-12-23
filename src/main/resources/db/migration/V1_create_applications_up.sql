@@ -8,5 +8,6 @@ create table applications.applications (
     id varchar(255) primary key,
     action applications.actions not null,
     client varchar(255) not null,
-    card_number varchar(255)
+    card_number varchar(255),
+    payload text
 );

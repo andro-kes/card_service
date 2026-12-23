@@ -2,9 +2,9 @@
 
 ## План квартала
 
-[Задачи](BACKLOG.md) · [Бизнес-процесс](ARCHITECTURE.md) · [Системная архитектура и ER](SYSTEM_ARCHITECTURE.md) · [Целевой контракт](docs/quarter-api.yaml)
+[Задачи](BACKLOG.md) · [Бизнес-процесс](ARCHITECTURE.md) · [Системная архитектура и ER](SYSTEM_ARCHITECTURE.md) · [Целевой контракт](src/main/java/card/contracts/quarter-api.yaml)
 
-[Исходная схема взаимодействия](docs/diagrams/card-flow-original.png) · [Исходная ER-диаграмма](docs/diagrams/card-er-original.png)
+[Исходная схема взаимодействия](src/main/java/card/contracts/diagrams/card-flow-original.png) · [Исходная ER-диаграмма](src/main/java/card/contracts/diagrams/card-er-original.png)
 
 В SO4 путь `POST /cards/` закрепляется за выпуском карты, в SO6 запросы на списание и пополнение переходят на `POST /cards/{id}`. Ниже приведён пример прежнего API этапа S03. Он не проверяет целевой сценарий выпуска.
 
