@@ -17,6 +17,7 @@ public class CreateCardDto implements BaseDto {
     @Getter
     private String client;
 
+    @Getter
     private BigDecimal limit;
 
     @Getter

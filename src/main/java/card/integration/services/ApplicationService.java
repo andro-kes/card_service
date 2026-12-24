@@ -24,7 +24,7 @@ public class ApplicationService {
      * @param data DTO операции
      */
     @Transactional
-    public void createApplication(BaseDto data) throws RuntimeException {
+    public String createApplication(BaseDto data) throws RuntimeException {
         String applicationId = RandomUtil.generateApplicationId();
         String payload = data.buildPayload();
         ApplicationEntity entity = new ApplicationEntity(
@@ -40,5 +40,7 @@ public class ApplicationService {
         } catch (Exception e) {
             throw new RuntimeException("Не удалось создать application: ".concat(e.getMessage()));
         }
+
+        return applicationId;
     }
 }

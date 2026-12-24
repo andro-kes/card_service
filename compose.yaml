@@ -1,15 +1,17 @@
 services:
   postgres:
     image: postgres:latest
-    container_name: shop-postgres
+    container_name: card-postgres
     environment:
-      POSTGRES_DB: shop
-      POSTGRES_USER: shop
-      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: card
+      POSTGRES_USER: andde
+      POSTGRES_PASSWORD: androkes
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-volumes:
-  postgres_data:
+  kafka:
+    image: apache/kafka:latest
+    container_name: card-kafka
+
