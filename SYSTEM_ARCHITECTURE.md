@@ -57,7 +57,7 @@ sequenceDiagram
 
 ## Пакеты и обязанности
 
-Пути Java указаны относительно `src/main/java/card/<компонент>/`. Существующие пакеты сохраняют имена. Новые появляются вместе с первой выполняемой задачей.
+Пути Java указаны относительно `src/main/java/card/<модуль>/`. Корневой POM собирает `library`, `kafka`, `integration` и `processor`. Общие ресурсы остаются в `src/main/resources/`. Модуль `integration` подключает их целиком, а `processor` берёт только `application.yaml`.
 
 ### library — общие типы
 
@@ -66,6 +66,12 @@ sequenceDiagram
 | `enums/` | TransactionType для направления DEBIT или CREDIT, тип процесса и общие значения статусов |
 | `utils/` | RandomUtil для генерации демонстрационных идентификаторов и номеров. Уникальность обеспечивает БД |
 | `messaging/` | Конверты команд, результатов и событий с версией схемы и идентификаторами |
+
+### kafka — общие настройки Kafka
+
+| Файл или пакет | Назначение |
+|---|---|
+| `config/` | KafkaConsumerConfig и KafkaProducerConfig задают общие настройки потребителя и производителя |
 
 ### integration — заявки и внешний API
 
@@ -90,10 +96,12 @@ sequenceDiagram
 | `dto/` | Снимок счёта и результата операции |
 | `domain/` | Card хранит номер, лимит и статус. Account хранит баланс и режим, применяет правила расчёта |
 | `enums/` | AccountMode, CardStatus, PurchaseDecision |
-| `services/` | CardService выпускает карту. AccountService открывает счёт, проверяет доступность и выполняет движение под блокировкой |
-| `workflow/` | Выбор обработчика по имени задачи, проверка порядка, захват и переходы шагов |
-| `persistence/entity/` | Клиент, карта, счёт, решение, отображение рабочих шагов и outbox |
-| `persistence/repository/` | Чтение клиента, блокировки карты и счёта, поиск решения по команде |
+| `validation/` | CardValidator предназначен для проверки данных при выпуске карты |
+| `services/` | ClientService и AccountService получают ClientRepository и AccountRepository через конструкторы. По плану CardService выпускает карту, AccountService открывает счёт, проверяет доступность и выполняет движение под блокировкой |
+| `dispatch/` | Dispatch запрашивает необработанные задачи по идентификатору заявки через DispatchRepository |
+| `handlers/` | TaskHandler задаёт интерфейс обработчика, TaskKey объединяет имя задачи и действие |
+| `persistence/entity/` | ClientEntity, AccountEntity и CardEntity отображают таблицы clients, accounts и cards схемы processor. По плану также хранятся решения, рабочие шаги и outbox |
+| `persistence/repository/` | ClientRepository, AccountRepository и CardRepository предоставляют стандартные операции JpaRepository по строковому ID. По плану добавятся блокировки карты и счёта и поиск решения по команде |
 | `messaging/` | CommandListener, публикация результатов и событий, настройки конкурентности SO7 |
 
 ### accountant — история
@@ -114,7 +122,7 @@ sequenceDiagram
 | `src/main/java/card/contracts/diagrams/` | Исходные схемы взаимодействия и связей данных |
 | `src/main/java/card/contracts/{integration,processor,accountant}/` | HTTP-контракты и примеры сообщений по получателям |
 | `src/main/resources/db/migration/` | Общая последовательность Flyway, базовая миграция DBO1 и расширения SO5, SO6 |
-| `src/test/java/card/{integration,processor,accountant}/` | Модульные и интеграционные проверки сервисов |
+| `src/test/java/card/<модуль>/` | Модульные и интеграционные проверки сервисов |
 | `src/test/java/card/scenarios/` | Полный путь заявки по HTTP и Kafka |
 | `analytics/` | app.py для GET /stats, consumer.py для записи результатов, schema.sql для ClickHouse |
 | `UserFlux/scripts/`, `UserFlux/internal/{agent,orchestrator,session}/` | Описание нагрузки, запуск исполнителей и метрики |

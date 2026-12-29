@@ -1,6 +1,6 @@
 package card.integration.services;
 
-import card.integration.enums.Actions;
+import card.library.enums.Actions;
 import card.integration.persistence.entity.WorkflowProcessEntity;
 import card.integration.persistence.entity.WorkflowProcessTaskEntity;
 import card.integration.persistence.entity.WorkflowTaskEntity;
@@ -13,9 +13,17 @@ import org.springframework.stereotype.Service;
 @Service
 public class WorkflowService {
 
-    private WorkflowProcessRepository processRepo;
-    private WorkflowTaskRepository taskRepo;
-    private WorkflowProcessTaskRepository processTaskRepo;
+    private final WorkflowProcessRepository processRepo;
+    private final WorkflowTaskRepository taskRepo;
+    private final WorkflowProcessTaskRepository processTaskRepo;
+
+    public WorkflowService(WorkflowProcessRepository processRepo,
+                           WorkflowTaskRepository taskRepo,
+                           WorkflowProcessTaskRepository processTaskRepo) {
+        this.processRepo = processRepo;
+        this.taskRepo = taskRepo;
+        this.processTaskRepo = processTaskRepo;
+    }
 
     /**
      * Create workflow process by application
@@ -24,17 +32,16 @@ public class WorkflowService {
     public void createWorkflowProcessAndTasks(String applicationId, Actions action) throws RuntimeException {
         WorkflowProcessEntity entity = new WorkflowProcessEntity();
         entity.setApplicationId(applicationId);
+        entity.setProcessName(action.name());
         var tasksByPriority = taskRepo.findByActionOrderByPriorityAsc(action);
 
-        try {
-            var process = processRepo.save(entity);
+        if (tasksByPriority.isEmpty()) {
+            throw new IllegalStateException("Нет задач для " + action);
+        }
 
-            // создаем задачи для процесса
-            for (WorkflowTaskEntity task : tasksByPriority) {
-                createProcessTask(process.getId(), task.getTask());
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("Не удалось создать process: ".concat(e.getMessage()));
+        var process = processRepo.save(entity);
+        for (WorkflowTaskEntity task : tasksByPriority) {
+            createProcessTask(process.getId(), task.getTask());
         }
     }
 

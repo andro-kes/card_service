@@ -1,6 +1,7 @@
 package card.library.utils;
 
 import java.util.Random;
+import java.util.UUID;
 
 public class RandomUtil {
 
@@ -20,12 +21,6 @@ public class RandomUtil {
     }
 
     public static String generateApplicationId() {
-        StringBuilder id = new StringBuilder();
-        Random random = new Random();
-        for (int i = 0; i < 9; ++i) {
-            id.append(random.nextInt(9));
-        }
-
-        return id.toString();
+        return UUID.randomUUID().toString();
     }
 }

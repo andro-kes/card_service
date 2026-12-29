@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "workflow.process")
+@Table(schema = "workflow", name = "process")
 public class WorkflowProcessEntity {
 
     @Getter
@@ -23,6 +23,10 @@ public class WorkflowProcessEntity {
     @Getter
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
-    private WorkflowProcessStatus status;
+    private WorkflowProcessStatus status = WorkflowProcessStatus.PENDING;
+
+    @Setter
+    @Column(name = "process_name")
+    private String processName;
 
 }

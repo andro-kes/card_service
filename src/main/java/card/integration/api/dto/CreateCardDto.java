@@ -1,6 +1,7 @@
 package card.integration.api.dto;
 
-import card.integration.enums.Actions;
+import card.library.enums.Actions;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -14,12 +15,15 @@ public class CreateCardDto implements BaseDto {
 
     private final JsonMapper jsonMapper;
 
+    @JsonProperty("client")
     @Getter
     private String client;
 
+    @JsonProperty("limit")
     @Getter
     private BigDecimal limit;
 
+    @JsonProperty(value = "action", access = JsonProperty.Access.READ_ONLY)
     @Getter
     private final Actions action = Actions.CREATE_CARD;
 

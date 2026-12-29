@@ -1,14 +1,20 @@
 package card.processor;
 
+import card.kafka.config.KafkaConsumerConfig;
+import card.kafka.config.KafkaProducerConfig;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Import;
 
-import java.math.BigDecimal;
+import java.util.Map;
 
 @SpringBootApplication
-public class Main{
+@Import({KafkaProducerConfig.class, KafkaConsumerConfig.class})
+public class Main {
 
     public static void main(String[] args) {
-        SpringApplication.run(Main.class);
+        var app = new SpringApplication(Main.class);
+        app.setDefaultProperties(Map.of("server.port", "8082"));
+        app.run(args);
     }
 }

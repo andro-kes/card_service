@@ -1,46 +1,44 @@
 package card.integration.services;
 
-import card.integration.api.dto.BaseDto;
+import card.integration.api.dto.CreateCardDto;
 import card.integration.persistence.entity.ApplicationEntity;
 import card.integration.persistence.repository.ApplicationRepository;
-import card.library.enums.TransactionType;
+import card.library.events.CreateCardResultEvent;
 import card.library.utils.RandomUtil;
-import jakarta.transaction.Transactional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class ApplicationService {
 
-    private ApplicationRepository repo;
+    private final ApplicationRepository repo;
+    private final WorkflowService workflowService;
+    private final ApplicationEventPublisher publisher;
 
-    /**
-     * Универсальная функция для создания application
-     * Работает для любого процесса
-     *
-     * @param data DTO операции
-     */
+    public ApplicationService(ApplicationRepository repo, WorkflowService workflowService,
+                              ApplicationEventPublisher publisher) {
+        this.repo = repo;
+        this.workflowService = workflowService;
+        this.publisher = publisher;
+    }
+
     @Transactional
-    public String createApplication(BaseDto data) throws RuntimeException {
+    public String createApplication(CreateCardDto data) {
         String applicationId = RandomUtil.generateApplicationId();
-        String payload = data.buildPayload();
-        ApplicationEntity entity = new ApplicationEntity(
-                applicationId,
-                data.getClient(),
-                null,
-                data.getAction(),
-                payload
-        );
+        Integer clientId = repo.findClientId(data.getClient());
+        var entity = new ApplicationEntity(applicationId, clientId, null, data.getAction(), data.buildPayload());
+        repo.saveAndFlush(entity);
+        workflowService.createWorkflowProcessAndTasks(applicationId, data.getAction());
 
-        try {
-            repo.save(entity);
-        } catch (Exception e) {
-            throw new RuntimeException("Не удалось создать application: ".concat(e.getMessage()));
-        }
-
+        // отправляем событие только после успешной транзакции
+        publisher.publishEvent(entity);
         return applicationId;
+    }
+
+    public Optional<CreateCardResultEvent> getResult(String applicationId) {
+        return repo.getResult(applicationId);
     }
 }

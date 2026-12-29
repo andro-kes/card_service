@@ -1,10 +1,14 @@
 package card.integration.persistence.entity;
 
-import card.integration.enums.Actions;
+import card.library.enums.Actions;
 import jakarta.persistence.*;
+import lombok.Getter;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
+@Getter
 @Entity
-@Table(name = "applications")
+@Table(schema = "public", name = "applications")
 public class ApplicationEntity {
 
     @Id
@@ -13,21 +17,22 @@ public class ApplicationEntity {
     @Column(name = "card_number")
     private String cardNumber;
 
-    @Column(name = "client")
-    private String client;
+    @Column(name = "client_id")
+    private Integer clientId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "action")
     private Actions action;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "payload")
     private String payload;
 
-    public ApplicationEntity(String id, String client, String cardNumber,
+    public ApplicationEntity(String id, Integer clientId, String cardNumber,
                              Actions action, String payload) {
         this.id = id;
         this.cardNumber = cardNumber;
-        this.client = client;
+        this.clientId = clientId;
         this.action = action;
         this.payload = payload;
     }

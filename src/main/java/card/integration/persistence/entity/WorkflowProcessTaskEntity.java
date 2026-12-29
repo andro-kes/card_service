@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "workflow.process_task")
+@Table(schema = "workflow", name = "process_task")
 public class WorkflowProcessTaskEntity {
 
     @Id
@@ -27,6 +27,6 @@ public class WorkflowProcessTaskEntity {
     @Getter
     @Enumerated(EnumType.STRING)
     @Column(name = "status")
-    private WorkflowTaskStatus status;
+    private WorkflowTaskStatus status = WorkflowTaskStatus.UNPROCESSED;
 
 }

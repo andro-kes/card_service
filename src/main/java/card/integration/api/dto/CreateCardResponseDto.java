@@ -1,19 +1,8 @@
 package card.integration.api.dto;
 
-import lombok.Getter;
-import lombok.Setter;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
-public class CreateCardResponseDto {
-
-    @Getter
-    @Setter
-    private String client;
-
-    @Getter
-    @Setter
-    private String cardNumber;
-
-    @Getter
-    @Setter
-    private String  message;
-}
+public record CreateCardResponseDto(
+        @JsonProperty("application_id") String applicationId,
+        String status
+) { }

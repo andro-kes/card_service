@@ -1,6 +1,6 @@
 package card.integration.api.dto;
 
-import card.integration.enums.Actions;
+import card.library.enums.Actions;
 
 public interface BaseDto {
     public String buildPayload();

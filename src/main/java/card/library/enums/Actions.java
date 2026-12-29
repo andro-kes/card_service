@@ -1,4 +1,4 @@
-package card.integration.enums;
+package card.library.enums;
 
 public enum Actions {
     CREATE_CARD

@@ -1,13 +1,13 @@
 package card.integration.persistence.entity;
 
-import card.integration.enums.Actions;
+import card.library.enums.Actions;
 import jakarta.persistence.*;
 import lombok.Getter;
 
 import java.io.Serializable;
 
 @Entity
-@Table(name = "workflow.tasks")
+@Table(schema = "workflow", name = "tasks")
 @IdClass(WorkflowTaskEntity.TaskId.class)
 public class WorkflowTaskEntity {
 
@@ -24,14 +24,5 @@ public class WorkflowTaskEntity {
     @Column(name = "priority")
     private int priority;
 
-    public static class TaskId implements Serializable {
-        private Actions action;
-        private String task;
-
-        public TaskId(Actions action, String task) {
-            this.action = action;
-            this.task = task;
-        }
-    }
-
+    public record TaskId(Actions action, String task) implements Serializable { }
 }

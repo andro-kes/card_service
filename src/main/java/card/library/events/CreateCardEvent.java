@@ -1,31 +1,30 @@
-package card.integration.api.events;
+package card.library.events;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 
 public class CreateCardEvent {
 
+    @JsonProperty("application_id")
     @Setter
     @Getter
     private String applicationId;
 
+    @JsonProperty("application_date")
     @Setter
     @Getter
     private LocalDate applicationDate;
 
+    @JsonProperty("data")
     @Setter
     @Getter
-    private String client;
-
-    @Setter
-    @Getter
-    private BigDecimal limit;
+    private Map<String, Object> data = new HashMap<>();
 
     public String buildEvent(JsonMapper jsonMapper) {
         Map<String, Object> event = new HashMap<>();
@@ -35,9 +34,6 @@ public class CreateCardEvent {
         event.put("application_date", applicationDate);
 
         // data
-        Map<String, Object> data = new HashMap<>();
-        data.put("client", client);
-        data.put("limit", limit);
         event.put("data", data);
 
         return jsonMapper.writeValueAsString(event);
