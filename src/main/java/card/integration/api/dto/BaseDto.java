@@ -4,6 +4,6 @@ import card.library.enums.Actions;
 
 public interface BaseDto {
     public String buildPayload();
-    public String getClient();
+    public int getClientId();
     public Actions getAction();
 }

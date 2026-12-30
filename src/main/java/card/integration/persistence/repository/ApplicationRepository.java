@@ -28,6 +28,6 @@ public interface ApplicationRepository extends JpaRepository<ApplicationEntity, 
             """, nativeQuery = true)
     List<ApplicationEntity> findPendingApplications();
 
-    @Query(value = "select id from public.clients where name = :name", nativeQuery = true)
-    Integer findClientId(String name);
+    @Query(value = "select id from public.clients where id = :client_id", nativeQuery = true)
+    Integer findClient(Integer clientId);
 }

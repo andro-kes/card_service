@@ -27,7 +27,7 @@ public class ApplicationController {
      */
     @PostMapping("/cards/")
     public ResponseEntity<CreateCardResponseDto> createCard(@RequestBody CreateCardDto data) {
-        if (data.getClient() == null || data.getClient().isBlank()
+        if (data.getClientId() == null || Integer.signum(data.getClientId()) < 0
                 || data.getLimit() == null || data.getLimit().signum() < 0) {
             return ResponseEntity.badRequest().build();
         }

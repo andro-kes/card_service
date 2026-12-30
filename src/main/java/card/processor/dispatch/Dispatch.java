@@ -29,7 +29,6 @@ public class Dispatch {
                 ));
     }
 
-    @Transactional
     public CreateCardResultEvent processEvent(CreateCardEvent event) {
         String applicationId = event.getApplicationId();
         // повторная доставка после сохранения карты или сбоя отправки ответа
@@ -51,6 +50,7 @@ public class Dispatch {
             }
 
             try {
+                dispatchRepo.setTaskStatus(task.id(), "AWAITING");
                 handler.execute(event);
             } catch (IllegalArgumentException ex) {
                 if (!"VALIDATION".equals(task.name())) {

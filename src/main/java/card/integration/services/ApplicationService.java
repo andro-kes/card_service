@@ -14,13 +14,13 @@ import java.util.Optional;
 @Service
 public class ApplicationService {
 
-    private final ApplicationRepository repo;
+    private final ApplicationRepository applicationRepo;
     private final WorkflowService workflowService;
     private final ApplicationEventPublisher publisher;
 
     public ApplicationService(ApplicationRepository repo, WorkflowService workflowService,
                               ApplicationEventPublisher publisher) {
-        this.repo = repo;
+        this.applicationRepo = repo;
         this.workflowService = workflowService;
         this.publisher = publisher;
     }
@@ -28,9 +28,9 @@ public class ApplicationService {
     @Transactional
     public String createApplication(CreateCardDto data) {
         String applicationId = RandomUtil.generateApplicationId();
-        Integer clientId = repo.findClientId(data.getClient());
+        Integer clientId = applicationRepo.findClient(data.getClientId());
         var entity = new ApplicationEntity(applicationId, clientId, null, data.getAction(), data.buildPayload());
-        repo.saveAndFlush(entity);
+        applicationRepo.saveAndFlush(entity);
         workflowService.createWorkflowProcessAndTasks(applicationId, data.getAction());
 
         // отправляем событие только после успешной транзакции
@@ -39,6 +39,6 @@ public class ApplicationService {
     }
 
     public Optional<CreateCardResultEvent> getResult(String applicationId) {
-        return repo.getResult(applicationId);
+        return applicationRepo.getResult(applicationId);
     }
 }

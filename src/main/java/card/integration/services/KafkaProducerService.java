@@ -33,7 +33,7 @@ public class KafkaProducerService {
         event.setApplicationId(application.getId());
         event.setApplicationDate(LocalDate.now());
         event.getData().put("client_id", application.getClientId());
-        event.getData().put("limit", data.getLimit().toPlainString());
+        event.getData().put("limit", data.getLimit());
         event.getData().put("action", application.getAction());
         kafkaTemplate.send("card.commands.v1", event.getApplicationId(), event.buildEvent(jsonMapper));
     }

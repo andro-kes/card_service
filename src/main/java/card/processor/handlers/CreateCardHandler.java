@@ -4,6 +4,7 @@ import card.library.enums.Actions;
 import card.library.events.CreateCardEvent;
 import card.processor.services.AccountService;
 import card.processor.services.CardService;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -23,6 +24,7 @@ public class CreateCardHandler implements TaskHandler {
     }
 
     @Override
+    @Transactional
     public void execute(CreateCardEvent event) {
         var accountId = accountService.createAccount();
         cardService.createCard(event, accountId);

@@ -2,7 +2,7 @@
   "application_id": "string",
   "application_date": "dd-mm-yyyy",
   "data": {
-    "client": "who",
+    "client_id": "who",
     "limit": "credit limit of the client"
   }
 }

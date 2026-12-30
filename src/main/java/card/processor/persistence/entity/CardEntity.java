@@ -1,5 +1,6 @@
 package card.processor.persistence.entity;
 
+import card.processor.enums.CardStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,13 +29,19 @@ public class CardEntity {
     @Getter
     @Setter
     @Convert(converter = MoneyConverter.class)
-    @Column(name = "\"limit\"")
+    @Column(name = "limit")
     private BigDecimal limit;
 
     @Getter
     @Setter
     @Column(name = "account_id")
     private int accountId;
+
+    @Getter
+    @Setter
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
+    private CardStatus status;
 
     public CardEntity() {}
 }

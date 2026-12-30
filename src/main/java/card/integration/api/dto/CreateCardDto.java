@@ -17,7 +17,7 @@ public class CreateCardDto implements BaseDto {
 
     @JsonProperty("client")
     @Getter
-    private String client;
+    private Integer clientId;
 
     @JsonProperty("limit")
     @Getter
