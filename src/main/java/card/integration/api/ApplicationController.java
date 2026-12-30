@@ -1,35 +1,46 @@
 package card.integration.api;
 
-import card.integration.api.dto.CreateTransactionResponseDTO;
-import card.integration.api.dto.TransactionDTO;
-import card.library.utils.RandomUtil;
+import card.integration.api.dto.CreateCardDto;
+import card.integration.api.dto.CreateCardResponseDto;
+import card.integration.services.ApplicationService;
+import card.library.events.CreateCardResultEvent;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.net.URI;
 
 @RestController
 public class ApplicationController {
 
-    private final JsonMapper jsonMapper;
+    private final ApplicationService applicationService;
 
-    public ApplicationController(JsonMapper jsonMapper) {
-        this.jsonMapper = jsonMapper;
+    public ApplicationController(ApplicationService applicationService) {
+        this.applicationService = applicationService;
     }
 
+    /**
+     * API для заведения новой карты и нового счета
+     * для существующего пользователя
+     *
+     * @param data тело запроса на создание карты
+     * @return статус по операции и ее id
+     */
     @PostMapping("/cards/")
-    public ResponseEntity<CreateTransactionResponseDTO> createTransaction(@RequestBody TransactionDTO body) {
-        var applicationId = RandomUtil.generateApplicationId();
+    public ResponseEntity<CreateCardResponseDto> createCard(@RequestBody CreateCardDto data) {
+        if (data.getClientId() == null || Integer.signum(data.getClientId()) < 0
+                || data.getLimit() == null || data.getLimit().signum() < 0) {
+            return ResponseEntity.badRequest().build();
+        }
 
-        // TODO отправка в кафку
-        var payload = jsonMapper.writeValueAsString(body);
-        // temporary saving
-        // пока что сервис не вызывается, заявка просто сохраняется в мапе
-        Storage.storage.put(applicationId, payload);
-
+        String applicationId = applicationService.createApplication(data);
+        var response = new CreateCardResponseDto(applicationId, "PENDING");
         return ResponseEntity.accepted()
                 .location(URI.create("/applications/" + applicationId))
-                .body(new CreateTransactionResponseDTO(applicationId, "PENDING"));
+                .body(response);
+    }
+
+    @GetMapping("/applications/{id}")
+    public ResponseEntity<CreateCardResultEvent> getApplication(@PathVariable String id) {
+        return ResponseEntity.of(applicationService.getResult(id));
     }
 }

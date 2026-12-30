@@ -2,6 +2,10 @@
 <project version="4">
   <component name="Encoding">
     <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/java/card/integration" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/java/card/kafka" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/java/card/library" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/src/main/java/card/processor" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
   </component>
 </project>
